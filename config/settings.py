@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "rest_framework",
     # Local
     "core",
+    "locus",
 ]
 
 MIDDLEWARE = [
@@ -91,3 +92,8 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
+
+# LOCUS-BACKEND
+LOCUS_API_URL = os.environ.get("LOCUS_API_URL", "").rstrip("/")
+LOCUS_API_KEY = os.environ.get("LOCUS_API_KEY", "")
+API_KEY_HEADER = os.environ.get("API_KEY_HEADER", "X-API-Key")
