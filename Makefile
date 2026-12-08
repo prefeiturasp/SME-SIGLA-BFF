@@ -1,6 +1,6 @@
 # Makefile para o projeto SME-SIGLA-BFF
 
-.PHONY: help install runserver test coverage lint format clean
+.PHONY: help install runserver test coverage lint format clean docs
 
 help:
 	@echo "Comandos disponíveis:"
@@ -10,6 +10,7 @@ help:
 	@echo "  make coverage   - Executa testes com relatório de cobertura"
 	@echo "  make lint       - Verifica conformidade PEP 8"
 	@echo "  make format     - Formata o código"
+	@echo "  make docs       - Gera documentação HTML (Sphinx)"
 	@echo "  make clean      - Remove arquivos temporários"
 
 install:
@@ -32,7 +33,11 @@ format:
 	ruff check --fix .
 	ruff format .
 
+docs:
+	@echo "Gerando documentação Sphinx..."
+	sphinx-build -b html docs/ docs/_build/html
+
 clean:
 	find . -type f -name "*.pyc" -delete
 	find . -type d -name "__pycache__" -exec rm -rf {} +
-	rm -rf .pytest_cache/ .coverage htmlcov/ db.sqlite3
+	rm -rf .pytest_cache/ .coverage htmlcov/ db.sqlite3 docs/_build/
