@@ -6,7 +6,7 @@ Esta seção descreve as **regras que o BFF aplica** ao proxyar chamadas para o 
 Papel do BFF
 ------------
 
-O BFF **não é a fonte da verdade** dos dados de servidores e unidades educacionais. Ele:
+O BFF **não é a fonte da verdade** dos dados de servidores. Ele:
 
 - Recebe o GET do frontend
 - Repassa **todos** os query params ao LOCUS
@@ -52,8 +52,6 @@ Endpoints e caminhos upstream
      - ``GET /api/v1/servidores-ativos/``
    * - ``GET /servidores-vacanciados/``
      - ``GET /api/v1/servidores-vacanciados/``
-   * - ``GET /unidades-educacionais/``
-     - ``GET /api/v1/unidades-educacionais/``
 
 O BFF **não altera** o significado dos filtros: regras de negócio de listagem, ordenação e paginação ficam no LOCUS.
 

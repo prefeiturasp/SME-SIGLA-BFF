@@ -1,6 +1,6 @@
 # SME-SIGLA-BFF
 
-Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos frontends e faz **proxy** das consultas de servidores e unidades educacionais para o **LOCUS-BACKEND**, sem persistir esses dados localmente.
+Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos frontends e faz **proxy** das consultas de servidores para o **LOCUS-BACKEND**, sem persistir esses dados localmente.
 
 ## Funcionalidades
 
@@ -10,10 +10,6 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 ### Proxy LOCUS (servidores)
 - `GET /servidores-ativos/` — lista servidores ativos no LOCUS
 - `GET /servidores-vacanciados/` — lista servidores vacanciados no LOCUS
-- Todos os **query params** da requisição são repassados ao LOCUS
-
-### Proxy LOCUS (unidades educacionais)
-- `GET /unidades-educacionais/` — lista unidades educacionais no LOCUS
 - Todos os **query params** da requisição são repassados ao LOCUS
 
 ### Segurança e observabilidade
@@ -32,7 +28,6 @@ Frontend SIGLA
       +-- /health
       +-- /servidores-ativos/
       +-- /servidores-vacanciados/
-      +-- /unidades-educacionais/
 ```
 
 O BFF **não possui banco de dados próprio** para o domínio LOCUS: as views orquestram o `LocusClient`, que encaminha o GET e devolve status e corpo da resposta upstream.
@@ -108,7 +103,6 @@ A API fica em `http://localhost:8001`.
 | `GET` | `/health` | — |
 | `GET` | `/servidores-ativos/` | `/api/v1/servidores-ativos/` |
 | `GET` | `/servidores-vacanciados/` | `/api/v1/servidores-vacanciados/` |
-| `GET` | `/unidades-educacionais/` | `/api/v1/unidades-educacionais/` |
 
 Se `LOCUS_API_URL` não estiver configurado, os endpoints de proxy respondem `503` com `{"detail": "LOCUS_API_URL não configurado"}`.
 
@@ -132,8 +126,7 @@ SME-SIGLA-BFF/
 │   ├── core/                 # healthcheck e utilitários (ex.: mascarar_headers)
 │   └── locus/                # proxy para o LOCUS-BACKEND
 │       ├── clients.py        # LocusClient (HTTP)
-│       ├── servidores/       # ativos e vacanciados
-│       └── unidades_educacionais/
+│       └── servidores/       # ativos e vacanciados
 ├── config/                   # settings, urls, wsgi
 ├── docs/                     # documentação Sphinx
 ├── requirements/             # base / local / production

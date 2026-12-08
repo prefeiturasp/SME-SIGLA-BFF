@@ -55,12 +55,11 @@ Pasta ``apps/``
 ``apps/locus/``
 ~~~~~~~~~~~~~~~
 
-**O que faz:** É o **coração** do BFF. Faz proxy das consultas de servidores e unidades educacionais para o LOCUS-BACKEND.
+**O que faz:** É o **coração** do BFF. Faz proxy das consultas de servidores para o LOCUS-BACKEND.
 
 **Para que serve:**
 
 - Encaminhar GETs de servidores ativos e vacanciados
-- Encaminhar GETs de unidades educacionais
 - Autenticar no LOCUS com API key
 - Propagar status e corpo da resposta upstream
 
@@ -75,11 +74,9 @@ Pasta ``apps/``
    * - ``clients.py``
      - ``LocusClient`` (GET HTTP + logs mascarados)
    * - ``urls.py``
-     - Agrega rotas de servidores e unidades
+     - Agrega rotas de servidores
    * - ``servidores/``
      - Views, services e urls de ativos/vacanciados
-   * - ``unidades_educacionais/``
-     - Views, services e urls de unidades
    * - ``tests/``
      - Testes do proxy de servidores
 
@@ -164,7 +161,6 @@ API — endpoints principais (referência)
 - ``GET /health`` — Healthcheck
 - ``GET /servidores-ativos/`` — Proxy para servidores ativos no LOCUS
 - ``GET /servidores-vacanciados/`` — Proxy para servidores vacanciados no LOCUS
-- ``GET /unidades-educacionais/`` — Proxy para unidades educacionais no LOCUS
 
 Comandos úteis
 --------------

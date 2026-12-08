@@ -4,7 +4,7 @@ Visão geral
 O que é este módulo?
 --------------------
 
-O **SME-SIGLA-BFF** (Backend for Frontend) é a camada intermediária que os frontends da SIGLA usam para consultar dados de **servidores** e **unidades educacionais** mantidos no **LOCUS-BACKEND**.
+O **SME-SIGLA-BFF** (Backend for Frontend) é a camada intermediária que os frontends da SIGLA usam para consultar dados de **servidores** mantidos no **LOCUS-BACKEND**.
 
 Em termos simples: o frontend não fala direto com o LOCUS. Ele chama o BFF; o BFF autentica a chamada ao LOCUS com API key, **repassa os filtros** (query params) e devolve a resposta — status e corpo — sem guardar esses dados em banco próprio.
 
@@ -15,7 +15,6 @@ O sistema permite que a equipe e os frontends da SIGLA:
 
 - **Consultem servidores ativos** cadastrados no LOCUS
 - **Consultem servidores vacanciados** no LOCUS
-- **Consultem unidades educacionais** no LOCUS
 - **Reusem a autenticação JWT** já adotada nos demais microsserviços
 - **Mantenham a API key do LOCUS** apenas no backend (não no navegador)
 - **Verifiquem a saúde do serviço** via ``/health``
@@ -32,9 +31,9 @@ Este módulo **não trabalha sozinho**. Ele se integra com outros sistemas:
    * - Sistema
      - Papel no fluxo do BFF
    * - **Frontend SIGLA / LOCUS**
-     - Consome os endpoints de servidores e unidades educacionais
+     - Consome os endpoints de servidores
    * - **LOCUS-BACKEND**
-     - Fonte da verdade dos dados de servidores e unidades
+     - Fonte da verdade dos dados de servidores
    * - **Demais microsserviços SIGLA**
      - Compartilham o mesmo padrão de JWT (``JWT_SIGNING_KEY``)
 
@@ -60,7 +59,6 @@ Fluxo resumido
       |
       |  GET /servidores-ativos/?...
       |  GET /servidores-vacanciados/?...
-      |  GET /unidades-educacionais/?...
       v
    SME-SIGLA-BFF
       |
@@ -70,7 +68,6 @@ Fluxo resumido
    LOCUS-BACKEND
       /api/v1/servidores-ativos/
       /api/v1/servidores-vacanciados/
-      /api/v1/unidades-educacionais/
 
 Tecnologias utilizadas (referência rápida)
 ------------------------------------------
