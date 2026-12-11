@@ -2,11 +2,10 @@
 
 from typing import Any
 
-from django.conf import settings
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-_core_urlpatterns: list[Any] = [
+urlpatterns: list[Any] = [
     path("", include("core.urls")),
     path("api/v1/", include("locus.urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
