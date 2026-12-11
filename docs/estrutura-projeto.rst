@@ -96,11 +96,11 @@ Pasta ``config/``
    * - Arquivo
      - Função
    * - ``settings.py``
-     - Apps, CORS, JWT, ``LOCUS_API_URL``, ``LOCUS_API_KEY``
+     - Apps, CORS, JWT, ``MS_PATH``, ``LOCUS_API_URL``, ``LOCUS_API_KEY``
    * - ``settings_test.py``
      - Configuração usada pelos testes automatizados
    * - ``urls.py``
-     - Inclui rotas de ``core`` e ``locus``
+     - Inclui rotas de ``core`` e ``locus``; fora de ``local``, prefixa com ``MS_PATH`` (padrão ``/sme-sigla-bff``)
    * - ``wsgi.py``
      - Ponto de entrada para servidores de produção (Gunicorn)
 

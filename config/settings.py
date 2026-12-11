@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 DJANGO_ENVIRONMENT = os.environ.get("DJANGO_ENVIRONMENT", "local")
+MS_PATH = os.environ.get("MS_PATH", "/sme-sigla-bff")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 

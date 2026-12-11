@@ -93,7 +93,7 @@ A API fica em `http://localhost:8001`.
 | `DEBUG` | Modo debug (`True`/`False`) |
 | `ALLOWED_HOSTS` | Hosts permitidos (separados por vírgula) |
 | `DJANGO_ENVIRONMENT` | Ambiente (`local`, etc.) |
-| `MS_PATH` | Prefixo de path no gateway (quando aplicável) |
+| `MS_PATH` | Prefixo de path no gateway (padrão: `/sme-sigla-bff`; aplicado quando `DJANGO_ENVIRONMENT` não é `local`) |
 | `JWT_SIGNING_KEY` | Chave de assinatura JWT (mesma dos demais microsserviços) |
 | `LOCUS_API_URL` | URL base do LOCUS-BACKEND |
 | `LOCUS_API_KEY` | API key para autenticar no LOCUS |
