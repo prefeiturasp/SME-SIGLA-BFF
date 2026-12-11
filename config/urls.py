@@ -16,12 +16,3 @@ _core_urlpatterns: list[Any] = [
         name="swagger-ui",
     ),
 ]
-
-# Fora de local, as rotas da app entram sob MS_PATH (gateway).
-if getattr(settings, "DJANGO_ENVIRONMENT", "local") != "local":
-    _ms_prefix = getattr(settings, "MS_PATH", "/sme-sigla-bff").strip("/")
-    urlpatterns: list[Any] = [
-        path(f"{_ms_prefix}/", include(_core_urlpatterns)),
-    ]
-else:
-    urlpatterns = _core_urlpatterns
