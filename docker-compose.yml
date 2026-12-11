@@ -1,0 +1,9 @@
+services:
+  api:
+    build: .
+    container_name: api_sigla_bff
+    restart: unless-stopped
+    command: gunicorn config.wsgi:application --bind=0.0.0.0:8001 -w 2
+    env_file: .env
+    ports:
+      - "8001:8001"
