@@ -48,9 +48,9 @@ Endpoints e caminhos upstream
 
    * - Endpoint do BFF
      - Caminho no LOCUS
-   * - ``GET /servidores-ativos/``
+   * - ``GET /api/v1/locus/servidores-ativos/``
      - ``GET /api/v1/servidores-ativos/``
-   * - ``GET /servidores-vacanciados/``
+   * - ``GET /api/v1/locus/servidores-vacanciados/``
      - ``GET /api/v1/servidores-vacanciados/``
 
 O BFF **não altera** o significado dos filtros: regras de negócio de listagem, ordenação e paginação ficam no LOCUS.

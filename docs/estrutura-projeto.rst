@@ -80,7 +80,7 @@ Pasta ``apps/``
    * - ``tests/``
      - Testes do proxy de servidores
 
-**Exemplo:** O frontend chama ``GET /servidores-ativos/?nome=Ana``; o service monta o path ``/api/v1/servidores-ativos/`` e o ``LocusClient`` executa o GET no LOCUS.
+**Exemplo:** O frontend chama ``GET /api/v1/locus/servidores-ativos/?nome=Ana``; o service monta o path ``/api/v1/servidores-ativos/`` e o ``LocusClient`` executa o GET no LOCUS.
 
 Pasta ``config/``
 -----------------
@@ -96,11 +96,11 @@ Pasta ``config/``
    * - Arquivo
      - Função
    * - ``settings.py``
-     - Apps, CORS, JWT, ``LOCUS_API_URL``, ``LOCUS_API_KEY``
+     - Apps, CORS, JWT, ``MS_PATH``, ``LOCUS_API_URL``, ``LOCUS_API_KEY``
    * - ``settings_test.py``
      - Configuração usada pelos testes automatizados
    * - ``urls.py``
-     - Inclui rotas de ``core`` e ``locus``
+     - Inclui rotas de ``core`` e ``locus``; fora de ``local``, prefixa com ``MS_PATH`` (padrão ``/sme-sigla-bff``)
    * - ``wsgi.py``
      - Ponto de entrada para servidores de produção (Gunicorn)
 
@@ -159,8 +159,8 @@ API — endpoints principais (referência)
 ---------------------------------------
 
 - ``GET /health`` — Healthcheck
-- ``GET /servidores-ativos/`` — Proxy para servidores ativos no LOCUS
-- ``GET /servidores-vacanciados/`` — Proxy para servidores vacanciados no LOCUS
+- ``GET /api/v1/locus/servidores-ativos/`` — Proxy para servidores ativos no LOCUS
+- ``GET /api/v1/locus/servidores-vacanciados/`` — Proxy para servidores vacanciados no LOCUS
 
 Comandos úteis
 --------------

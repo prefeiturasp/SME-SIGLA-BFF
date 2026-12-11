@@ -45,7 +45,7 @@ Exemplo prático do dia a dia
 Imagine o seguinte cenário:
 
 1. Um analista abre a tela de consulta de **servidores ativos** no frontend.
-2. O frontend envia ``GET /servidores-ativos/?nome=Maria`` para o BFF (com JWT, se aplicável).
+2. O frontend envia ``GET /api/v1/locus/servidores-ativos/?nome=Maria`` para o BFF (com JWT, se aplicável).
 3. O BFF monta a chamada ao LOCUS em ``/api/v1/servidores-ativos/`` com os mesmos params e o header de API key.
 4. O LOCUS responde com a lista filtrada; o BFF **devolve o mesmo status e corpo**.
 5. Se a URL do LOCUS não estiver configurada, o BFF responde ``503`` avisando que o serviço upstream não está disponível.
@@ -57,8 +57,8 @@ Fluxo resumido
 
    Frontend
       |
-      |  GET /servidores-ativos/?...
-      |  GET /servidores-vacanciados/?...
+      |  GET /api/v1/locus/servidores-ativos/?...
+      |  GET /api/v1/locus/servidores-vacanciados/?...
       v
    SME-SIGLA-BFF
       |
