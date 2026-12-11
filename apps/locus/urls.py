@@ -3,5 +3,5 @@
 from django.urls import include, path
 
 urlpatterns = [
-    path("", include("locus.servidores.urls")),
+    path("locus/", include("locus.servidores.urls")),
 ]

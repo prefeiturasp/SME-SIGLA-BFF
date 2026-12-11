@@ -8,8 +8,8 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 - `GET /health` — verificação de saúde do serviço
 
 ### Proxy LOCUS (servidores)
-- `GET /servidores-ativos/` — lista servidores ativos no LOCUS
-- `GET /servidores-vacanciados/` — lista servidores vacanciados no LOCUS
+- `GET /api/v1/locus/servidores-ativos/` — lista servidores ativos no LOCUS
+- `GET /api/v1/locus/servidores-vacanciados/` — lista servidores vacanciados no LOCUS
 - Todos os **query params** da requisição são repassados ao LOCUS
 
 ### Segurança e observabilidade
@@ -26,8 +26,10 @@ Frontend SIGLA
  SME-SIGLA-BFF  ----GET + query params---->  LOCUS-BACKEND
       |                                         /api/v1/...
       +-- /health
-      +-- /servidores-ativos/
-      +-- /servidores-vacanciados/
+      +-- /api/v1/locus/servidores-ativos/
+      +-- /api/v1/locus/servidores-vacanciados/
+      +-- /api/schema/
+      +-- /api/docs/
 ```
 
 O BFF **não possui banco de dados próprio** para o domínio LOCUS: as views orquestram o `LocusClient`, que encaminha o GET e devolve status e corpo da resposta upstream.
@@ -37,6 +39,7 @@ O BFF **não possui banco de dados próprio** para o domínio LOCUS: as views or
 - **Django 5.2** — framework web
 - **Django REST Framework** — API REST
 - **djangorestframework-simplejwt** — autenticação JWT
+- **drf-spectacular** — schema OpenAPI e Swagger UI
 - **django-cors-headers** — CORS para frontends
 - **requests** — cliente HTTP para o LOCUS-BACKEND
 - **python-dotenv** — variáveis de ambiente
@@ -101,8 +104,10 @@ A API fica em `http://localhost:8001`.
 | Método | Caminho | Upstream LOCUS |
 |---|---|---|
 | `GET` | `/health` | — |
-| `GET` | `/servidores-ativos/` | `/api/v1/servidores-ativos/` |
-| `GET` | `/servidores-vacanciados/` | `/api/v1/servidores-vacanciados/` |
+| `GET` | `/api/v1/locus/servidores-ativos/` | `/api/v1/servidores-ativos/` |
+| `GET` | `/api/v1/locus/servidores-vacanciados/` | `/api/v1/servidores-vacanciados/` |
+| `GET` | `/api/schema/` | — |
+| `GET` | `/api/docs/` | — |
 
 Se `LOCUS_API_URL` não estiver configurado, os endpoints de proxy respondem `503` com `{"detail": "LOCUS_API_URL não configurado"}`.
 

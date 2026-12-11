@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     # Third-party
     "corsheaders",
     "rest_framework",
+    "drf_spectacular",
     # Local
     "core",
     "locus",
@@ -78,6 +79,70 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.AllowAny",
     ],
     "UNAUTHENTICATED_USER": None,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+DESCRICAO_API = """
+API do **BFF** da SIGLA (SME-SP). Expõe as consultas de servidores
+consumidas pelos frontends e faz proxy para o LOCUS-BACKEND, sem
+persistir esses dados localmente.
+
+## Autenticação
+
+Envie o token **JWT** emitido pelo microsserviço de usuários no header
+`Authorization: Bearer <token>`. As rotas atendem chamadas sem
+credencial, mas uma credencial **inválida** é recusada.
+
+## Endpoints
+
+- `GET /health`: verificação de saúde do serviço.
+- `GET /api/v1/locus/servidores-ativos/`: lista servidores ativos.
+- `GET /api/v1/locus/servidores-vacanciados/`: lista servidores
+  vacanciados.
+
+Todos os query params da requisição são repassados ao LOCUS.
+
+## Erros
+
+- **503** com `{"detail": "LOCUS_API_URL não configurado"}`: URL do
+  LOCUS ausente.
+- Demais status e corpos são os devolvidos pelo LOCUS-BACKEND.
+"""
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "SIGLA BFF API",
+    "DESCRIPTION": DESCRICAO_API,
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "TAGS": [
+        {
+            "name": "Servidores ativos",
+            "description": (
+                "Consulta de servidores ativos via proxy para o "
+                "LOCUS-BACKEND."
+            ),
+        },
+        {
+            "name": "Servidores vacanciados",
+            "description": (
+                "Consulta de servidores vacanciados via proxy para o "
+                "LOCUS-BACKEND."
+            ),
+        },
+    ],
+    "APPEND_COMPONENTS": {
+        "securitySchemes": {
+            "jwtAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+                "description": (
+                    "Token JWT emitido pelo microsserviço de usuários do "
+                    "SIGLA, enviado em `Authorization: Bearer <token>`."
+                ),
+            },
+        }
+    },
 }
 
 JWT_SIGNING_KEY = os.environ.get(

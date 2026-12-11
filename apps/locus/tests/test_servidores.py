@@ -7,7 +7,7 @@ from django.test import Client, override_settings
 
 @override_settings(LOCUS_API_URL="", LOCUS_API_KEY="")
 def test_servidores_ativos_sem_url_retorna_503():
-    response = Client().get("/servidores-ativos/")
+    response = Client().get("/api/v1/locus/servidores-ativos/")
 
     assert response.status_code == 503
     assert "LOCUS_API_URL" in response.json()["detail"]
@@ -22,7 +22,9 @@ def test_servidores_ativos_repassa_query_params(mock_get):
     mock_resp.json.return_value = {"results": []}
     mock_get.return_value = mock_resp
 
-    response = Client().get("/servidores-ativos/", {"dre": "1", "page": "2"})
+    response = Client().get(
+        "/api/v1/locus/servidores-ativos/", {"dre": "1", "page": "2"}
+    )
 
     assert response.status_code == 200
     assert response.json() == {"results": []}
@@ -42,7 +44,9 @@ def test_servidores_vacanciados_get(mock_get):
     mock_resp.json.return_value = {}
     mock_get.return_value = mock_resp
 
-    response = Client().get("/servidores-vacanciados/", {"rf": "123"})
+    response = Client().get(
+        "/api/v1/locus/servidores-vacanciados/", {"rf": "123"}
+    )
 
     assert response.status_code == 200
     args, kwargs = mock_get.call_args
