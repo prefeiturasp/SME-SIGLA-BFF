@@ -1,17 +1,24 @@
-FROM python:3.12.9-slim-bookworm
+# Use Python 3.12.9 slim image as base
+FROM python:3.12.9-bookworm
 
+# Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
+ADD . /code
 WORKDIR /code
 
-COPY requirements/ requirements/
-RUN pip install -r requirements/production.txt
+# Install system dependencies
+RUN apt-get update && \
+    apt-get install libpq-dev -y && \
+    python -m pip --no-cache install -U pip && \
+  #    python -m pip --no-cache install Cython && \
+  #    python -m pip --no-cache install numpy && \
+  python -m pip --no-cache install -r requirements/production.txt
 
-COPY . .
 
+# Expose port
 EXPOSE 8001
-
-CMD ["gunicorn", "config.wsgi:application", "--bind=0.0.0.0:8001", "-w", "2"]
