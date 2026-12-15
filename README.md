@@ -8,9 +8,11 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 - `GET /health` — verificação de saúde do serviço
 
 ### Proxy LOCUS (servidores)
-- `GET /api/v1/locus/servidores-ativos/` — lista servidores ativos no LOCUS
-- `GET /api/v1/locus/servidores-vacanciados/` — lista servidores vacanciados no LOCUS
-- Todos os **query params** da requisição são repassados ao LOCUS
+- `GET /api/v1/locus/servidores/?status=ATIVO` — lista servidores ativos no LOCUS
+- `GET /api/v1/locus/servidores/?status=VACANCIADO` — lista servidores vacanciados no LOCUS
+- `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e não é repassado ao LOCUS
+- Demais **query params** (`search`, `page`, etc.) são encaminhados
+- Rotas legadas: `/servidores-ativos/` e `/servidores-vacanciados/`
 
 ### Segurança e observabilidade
 - Autenticação JWT (SimpleJWT / `JWTStatelessUserAuthentication`)
@@ -26,8 +28,7 @@ Frontend SIGLA
  SME-SIGLA-BFF  ----GET + query params---->  LOCUS-BACKEND
       |                                         /api/v1/...
       +-- /health
-      +-- /api/v1/locus/servidores-ativos/
-      +-- /api/v1/locus/servidores-vacanciados/
+      +-- /api/v1/locus/servidores/?status=ATIVO|VACANCIADO
       +-- /api/schema/
       +-- /api/docs/
 ```
@@ -104,8 +105,10 @@ A API fica em `http://localhost:8001`.
 | Método | Caminho | Upstream LOCUS |
 |---|---|---|
 | `GET` | `/health` | — |
-| `GET` | `/api/v1/locus/servidores-ativos/` | `/api/v1/servidores-ativos/` |
-| `GET` | `/api/v1/locus/servidores-vacanciados/` | `/api/v1/servidores-vacanciados/` |
+| `GET` | `/api/v1/locus/servidores/?status=ATIVO` | `/api/v1/servidores-ativos/` |
+| `GET` | `/api/v1/locus/servidores/?status=VACANCIADO` | `/api/v1/servidores-vacanciados/` |
+| `GET` | `/api/v1/locus/servidores-ativos/` | `/api/v1/servidores-ativos/` (legado) |
+| `GET` | `/api/v1/locus/servidores-vacanciados/` | `/api/v1/servidores-vacanciados/` (legado) |
 | `GET` | `/api/schema/` | — |
 | `GET` | `/api/docs/` | — |
 

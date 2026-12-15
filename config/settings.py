@@ -41,6 +41,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "locus.middleware.RepasseTokenLocusMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -64,6 +65,8 @@ LANGUAGE_CODE = "pt-br"
 TIME_ZONE = "America/Sao_Paulo"
 USE_I18N = True
 USE_TZ = True
+
+STATIC_URL = "static/"
 
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
@@ -93,17 +96,28 @@ Envie o token **JWT** emitido pelo microsserviço de usuários no header
 `Authorization: Bearer <token>`. As rotas atendem chamadas sem
 credencial, mas uma credencial **inválida** é recusada.
 
+Quando o JWT estiver presente, o BFF o repassa ao LOCUS-BACKEND no
+mesmo header `Authorization`, junto com a `X-API-Key` de serviço.
+
 ## Endpoints
 
 - `GET /health`: verificação de saúde do serviço.
-- `GET /api/v1/locus/servidores-ativos/`: lista servidores ativos.
-- `GET /api/v1/locus/servidores-vacanciados/`: lista servidores
+- `GET /api/v1/locus/servidores/?status=ATIVO`: lista servidores
+  ativos (proxy para `/api/v1/servidores-ativos/` no LOCUS).
+- `GET /api/v1/locus/servidores/?status=VACANCIADO`: lista
+  servidores vacanciados (proxy para
+  `/api/v1/servidores-vacanciados/` no LOCUS).
+- `GET /api/v1/locus/servidores-ativos/`: alias legado de ativos.
+- `GET /api/v1/locus/servidores-vacanciados/`: alias legado de
   vacanciados.
 
-Todos os query params da requisição são repassados ao LOCUS.
+O parâmetro `status` é obrigatório na rota unificada (`ATIVO` ou
+`VACANCIADO`) e não é repassado ao LOCUS. Os demais query params
+são encaminhados.
 
 ## Erros
 
+- **400** com detalhe sobre `status` ausente ou inválido.
 - **503** com `{"detail": "LOCUS_API_URL não configurado"}`: URL do
   LOCUS ausente.
 - Demais status e corpos são os devolvidos pelo LOCUS-BACKEND.
@@ -116,17 +130,10 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "TAGS": [
         {
-            "name": "Servidores ativos",
+            "name": "Servidores",
             "description": (
-                "Consulta de servidores ativos via proxy para o "
-                "LOCUS-BACKEND."
-            ),
-        },
-        {
-            "name": "Servidores vacanciados",
-            "description": (
-                "Consulta de servidores vacanciados via proxy para o "
-                "LOCUS-BACKEND."
+                "Consulta de servidores via proxy para o LOCUS-BACKEND. "
+                "Use status=ATIVO ou status=VACANCIADO."
             ),
         },
     ],
