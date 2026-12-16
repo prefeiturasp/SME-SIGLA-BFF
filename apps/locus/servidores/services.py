@@ -7,7 +7,6 @@ import requests
 from core.http_log import mascarar_headers
 from django.conf import settings
 from locus.servidores.exceptions import LocusServiceError
-from sigla_sdk.context import get_correlation_id
 from sigla_sdk.http.api_client import http_client
 
 logger = logging.getLogger(__name__)
@@ -58,7 +57,6 @@ class ServidoresService:
         url = f"{self.base_url}{self.PATH_SERVIDORES}"
         logger.info(
             "Listando servidores no LOCUS-BACKEND | "
-            f"correlation_id={get_correlation_id()} method=GET "
             f"url={url} status={status_servidor} params={params_locus} "
             f"headers={mascarar_headers(self.headers)} "
             f"timeout_seconds={self.timeout_seconds}"
@@ -108,7 +106,6 @@ class ServidoresService:
 
         logger.info(
             "Servidores encontrados no LOCUS-BACKEND | "
-            f"correlation_id={get_correlation_id()} method=GET "
             f"url={url} status={status_servidor} "
             f"status_code={resposta.status_code} "
             f"data={str(dados)[:200]} "
