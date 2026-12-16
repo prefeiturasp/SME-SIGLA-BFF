@@ -45,9 +45,9 @@ Imagine o seguinte cenário:
 
 1. Um analista abre a tela de consulta de **servidores ativos** no frontend.
 2. O frontend envia ``GET /api/v1/locus/servidores/?status=ATIVO&search=Maria`` para o BFF (com JWT, se aplicável).
-3. O BFF remove o ``status`` da query, monta a chamada ao LOCUS em ``/api/v1/servidores-ativos/`` com os demais params, a API key e o JWT do usuário (via ``http_client`` do sigla-sdk).
+3. O BFF monta a chamada ao LOCUS em ``/api/v1/servidores/`` com os mesmos query params (incluindo ``status``), a API key e o JWT do usuário (via ``http_client`` do sigla-sdk).
 4. O LOCUS responde com a lista filtrada; em sucesso o BFF devolve o JSON.
-5. Se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP de erro), o BFF responde ``500``.
+5. Se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP de erro), o BFF responde ``400``.
 
 Fluxo resumido
 --------------
@@ -61,8 +61,7 @@ Fluxo resumido
    SME-SIGLA-BFF
       |
       |  http_client (sigla-sdk) + X-API-Key + JWT
-      |  status=ATIVO      → LOCUS /api/v1/servidores-ativos/
-      |  status=VACANCIADO → LOCUS /api/v1/servidores-vacanciados/
+      |  → LOCUS GET /api/v1/servidores/?status=...&...
       v
    LOCUS-BACKEND
 

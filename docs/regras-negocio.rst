@@ -10,9 +10,8 @@ O BFF **não é a fonte da verdade** dos dados de servidores. Ele:
 
 - Recebe o GET do frontend na rota unificada de servidores
 - Exige o parâmetro ``status`` (``ATIVO`` ou ``VACANCIADO``)
-- Repassa os demais query params ao LOCUS (sem enviar ``status``)
-- Chama o caminho correto no LOCUS conforme o ``status``
-- Em falha de integração, responde ``500`` (não persiste dados em banco local)
+- Repassa a query (incluindo ``status``) ao LOCUS em ``/api/v1/servidores/``
+- Em falha de integração, responde ``400`` (não persiste dados em banco local)
 
 Configuração obrigatória do LOCUS
 ---------------------------------
@@ -25,7 +24,7 @@ Para os endpoints de proxy funcionarem:
 
 Se ``LOCUS_API_URL`` estiver vazio ou a chamada ao LOCUS falhar, o service levanta ``LocusServiceError`` e a view responde:
 
-- Status: ``500 Internal Server Error``
+- Status: ``400 Bad Request``
 - Corpo: ``{"detail": "..."}`` com a mensagem do erro
 
 Parâmetro ``status``
@@ -36,12 +35,12 @@ Na rota ``GET /api/v1/locus/servidores/``:
 - ``status`` é **obrigatório**
 - Valores aceitos: ``ATIVO`` e ``VACANCIADO``
 - Valor ausente ou inválido → ``400 Bad Request``
-- O ``status`` **não** é repassado ao LOCUS; o BFF só o usa para escolher o path upstream
+- O ``status`` **é** repassado ao LOCUS junto com os demais query params
 
 Repasse de query params
 -----------------------
 
-Todos os parâmetros da query string do frontend, **exceto** ``status``, são encaminhados ao LOCUS.
+Todos os parâmetros da query string do frontend, **incluindo** ``status``, são encaminhados ao LOCUS.
 
 Quando o Django entrega um ``QueryDict`` (múltiplos valores na mesma chave), o BFF **normaliza** os params:
 
@@ -53,7 +52,7 @@ Assim filtros do frontend (busca, paginação, etc.) chegam intactos ao LOCUS.
 Endpoints e caminhos upstream
 -----------------------------
 
-A API pública do BFF é única. O LOCUS ainda expõe paths separados; o BFF traduz:
+A API pública do BFF e o path no LOCUS são únicos:
 
 .. list-table:: Mapeamento BFF → LOCUS
    :header-rows: 1
@@ -61,18 +60,16 @@ A API pública do BFF é única. O LOCUS ainda expõe paths separados; o BFF tra
 
    * - Endpoint do BFF
      - Caminho no LOCUS
-   * - ``GET /api/v1/locus/servidores/?status=ATIVO``
-     - ``GET /api/v1/servidores-ativos/``
-   * - ``GET /api/v1/locus/servidores/?status=VACANCIADO``
-     - ``GET /api/v1/servidores-vacanciados/``
+   * - ``GET /api/v1/locus/servidores/?status=ATIVO|VACANCIADO``
+     - ``GET /api/v1/servidores/?status=ATIVO|VACANCIADO``
 
-O BFF **não altera** o significado dos filtros restantes: regras de listagem, ordenação e paginação ficam no LOCUS.
+O BFF **não altera** o significado dos filtros: regras de listagem, ordenação e paginação ficam no LOCUS.
 
 Resposta ao cliente
 -------------------
 
 - Em sucesso, o BFF devolve o JSON retornado pelo LOCUS (corpo vazio vira ``{}``).
-- Em erro de conexão, HTTP ≥ 400 do LOCUS ou URL não configurada → ``500`` com ``LocusServiceError``.
+- Em erro de conexão, HTTP ≥ 400 do LOCUS ou URL não configurada → ``400`` com ``LocusServiceError``.
 - Timeout padrão da chamada HTTP ao LOCUS: **30 segundos**.
 
 Autenticação

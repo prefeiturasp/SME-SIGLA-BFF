@@ -28,7 +28,7 @@ def test_servidores_sem_url_levanta_locus_service_error():
 
 @override_settings(LOCUS_API_URL="http://locus.test", LOCUS_API_KEY="chave")
 @patch("locus.servidores.services.http_client.get")
-def test_servidores_status_ativo_chama_locus_ativos(mock_get):
+def test_servidores_status_ativo_chama_locus_servidores(mock_get):
     _mock_get_ok(mock_get)
 
     response = Client().get(
@@ -40,15 +40,18 @@ def test_servidores_status_ativo_chama_locus_ativos(mock_get):
     assert response.json() == {"results": []}
     mock_get.assert_called_once()
     args, kwargs = mock_get.call_args
-    assert args[0] == "http://locus.test/api/v1/servidores-ativos/"
-    assert kwargs["params"] == {"search": "candidato", "page": "1"}
-    assert "status" not in kwargs["params"]
+    assert args[0] == "http://locus.test/api/v1/servidores/"
+    assert kwargs["params"] == {
+        "status": "ATIVO",
+        "search": "candidato",
+        "page": "1",
+    }
     assert kwargs["headers"]["X-API-Key"] == "chave"
 
 
 @override_settings(LOCUS_API_URL="http://locus.test", LOCUS_API_KEY="chave")
 @patch("locus.servidores.services.http_client.get")
-def test_servidores_status_vacanciado_chama_locus_vacanciados(mock_get):
+def test_servidores_status_vacanciado_chama_locus_servidores(mock_get):
     _mock_get_ok(mock_get)
 
     response = Client().get(
@@ -58,8 +61,8 @@ def test_servidores_status_vacanciado_chama_locus_vacanciados(mock_get):
 
     assert response.status_code == 200
     args, kwargs = mock_get.call_args
-    assert args[0] == "http://locus.test/api/v1/servidores-vacanciados/"
-    assert kwargs["params"] == {"search": "maria"}
+    assert args[0] == "http://locus.test/api/v1/servidores/"
+    assert kwargs["params"] == {"status": "VACANCIADO", "search": "maria"}
 
 
 def test_servidores_sem_status_retorna_400():

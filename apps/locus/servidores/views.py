@@ -17,7 +17,7 @@ class ServidoresView(APIView):
     """Lista servidores via LOCUS conforme status=ATIVO|VACANCIADO."""
 
     def get(self, request: Request) -> Response:
-        """Valida status e repassa os demais query params ao LOCUS."""
+        """Valida status e repassa a query (incluindo status) ao LOCUS."""
         logger.info(
             f"Listando servidores | method={request.method} "
             f"path={request.path} params={request.query_params} "

@@ -78,7 +78,7 @@ Pasta ``apps/``
    * - ``tests/``
      - Testes do proxy de servidores
 
-**Exemplo:** O frontend chama ``GET /api/v1/locus/servidores/?status=ATIVO&search=Ana``; o service remove ``status``, monta o path ``/api/v1/servidores-ativos/`` no LOCUS e executa o GET com ``http_client``.
+**Exemplo:** O frontend chama ``GET /api/v1/locus/servidores/?status=ATIVO&search=Ana``; o service monta ``/api/v1/servidores/`` no LOCUS com os mesmos params e executa o GET com ``http_client``.
 
 Pasta ``config/``
 -----------------

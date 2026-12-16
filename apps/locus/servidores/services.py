@@ -28,14 +28,9 @@ def _normalizar_params(params: dict[str, Any]) -> dict[str, Any]:
 
 
 class ServidoresService:
-    """Orquestra GETs de servidores ativos e vacanciados."""
+    """Orquestra GETs de servidores no LOCUS."""
 
-    PATH_ATIVOS = "/api/v1/servidores-ativos/"
-    PATH_VACANCIADOS = "/api/v1/servidores-vacanciados/"
-    PATH_POR_STATUS = {
-        STATUS_ATIVO: PATH_ATIVOS,
-        STATUS_VACANCIADO: PATH_VACANCIADOS,
-    }
+    PATH_SERVIDORES = "/api/v1/servidores/"
     TIMEOUT_SEGUNDOS = 30
 
     def __init__(self) -> None:
@@ -50,7 +45,7 @@ class ServidoresService:
     def listar(
         self, status_servidor: str, params: dict[str, Any]
     ) -> dict[str, Any]:
-        """GET no LOCUS conforme status, sem repassar o param status."""
+        """GET em /api/v1/servidores/ no LOCUS com status e demais params."""
         if not self.base_url:
             logger.warning(
                 "LOCUS_API_URL não configurado | "
@@ -59,13 +54,8 @@ class ServidoresService:
             )
             raise LocusServiceError("LOCUS_API_URL não configurado")
 
-        path = self.PATH_POR_STATUS[status_servidor]
-        params_locus = {
-            chave: valor
-            for chave, valor in _normalizar_params(params).items()
-            if chave != "status"
-        }
-        url = f"{self.base_url}{path}"
+        params_locus = _normalizar_params(params)
+        url = f"{self.base_url}{self.PATH_SERVIDORES}"
         logger.info(
             "Listando servidores no LOCUS-BACKEND | "
             f"correlation_id={get_correlation_id()} method=GET "

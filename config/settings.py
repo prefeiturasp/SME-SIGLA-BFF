@@ -202,18 +202,18 @@ guarda o token e o `http_client` o repassa ao LOCUS-BACKEND, junto com a
 
 - `GET /health`: verificação de saúde do serviço.
 - `GET /api/v1/locus/servidores/?status=ATIVO`: lista servidores
-  ativos (proxy para `/api/v1/servidores-ativos/` no LOCUS).
+  ativos (proxy para `/api/v1/servidores/?status=ATIVO` no LOCUS).
 - `GET /api/v1/locus/servidores/?status=VACANCIADO`: lista
   servidores vacanciados (proxy para
-  `/api/v1/servidores-vacanciados/` no LOCUS).
+  `/api/v1/servidores/?status=VACANCIADO` no LOCUS).
 
-O parâmetro `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e não é
-repassado ao LOCUS. Os demais query params são encaminhados.
+O parâmetro `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e é
+repassado ao LOCUS junto com os demais query params.
 
 ## Erros
 
 - **400** com detalhe sobre `status` ausente ou inválido.
-- **500** quando a chamada ao LOCUS falha (conexão ou HTTP de erro).
+- **400** quando a chamada ao LOCUS falha (conexão ou HTTP de erro).
 """
 
 SPECTACULAR_SETTINGS = {

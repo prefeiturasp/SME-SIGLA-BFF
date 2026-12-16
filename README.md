@@ -10,8 +10,8 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 ### Proxy LOCUS (servidores)
 - `GET /api/v1/locus/servidores/?status=ATIVO` — lista servidores ativos no LOCUS
 - `GET /api/v1/locus/servidores/?status=VACANCIADO` — lista servidores vacanciados no LOCUS
-- `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e não é repassado ao LOCUS
-- Demais **query params** (`search`, `page`, etc.) são encaminhados
+- `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e é repassado ao LOCUS
+- Demais **query params** (`search`, `page`, etc.) também são encaminhados
 
 ### Segurança e observabilidade
 - Autenticação JWT (SimpleJWT / `JWTStatelessUserAuthentication`)
@@ -105,12 +105,12 @@ A API fica em `http://localhost:8001`.
 | Método | Caminho | Upstream LOCUS |
 |---|---|---|
 | `GET` | `/health` | — |
-| `GET` | `/api/v1/locus/servidores/?status=ATIVO` | `/api/v1/servidores-ativos/` |
-| `GET` | `/api/v1/locus/servidores/?status=VACANCIADO` | `/api/v1/servidores-vacanciados/` |
+| `GET` | `/api/v1/locus/servidores/?status=ATIVO` | `/api/v1/servidores/?status=ATIVO` |
+| `GET` | `/api/v1/locus/servidores/?status=VACANCIADO` | `/api/v1/servidores/?status=VACANCIADO` |
 | `GET` | `/api/schema/` | — |
 | `GET` | `/api/docs/` | — |
 
-Se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP ≥ 400), o BFF responde `500`.
+Se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP ≥ 400), o BFF responde `400`.
 
 ## Testes, lint e documentação
 
