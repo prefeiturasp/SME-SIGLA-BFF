@@ -12,12 +12,12 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 - `GET /api/v1/locus/servidores/?status=VACANCIADO` — lista servidores vacanciados no LOCUS
 - `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e não é repassado ao LOCUS
 - Demais **query params** (`search`, `page`, etc.) são encaminhados
-- Rotas legadas: `/servidores-ativos/` e `/servidores-vacanciados/`
 
 ### Segurança e observabilidade
 - Autenticação JWT (SimpleJWT / `JWTStatelessUserAuthentication`)
-- Chamadas ao LOCUS autenticadas com API key (`X-API-Key` por padrão)
-- Mascaramento da API key nos logs HTTP
+- Repasse do JWT ao LOCUS via `sigla_sdk` (`CorrelationIdMiddleware` + `http_client`)
+- Chamadas ao LOCUS com API key (`X-API-Key`) + JWT do usuário
+- Elastic APM e correlation id no padrão dos demais microsserviços
 
 ## Arquitetura
 
@@ -33,7 +33,7 @@ Frontend SIGLA
       +-- /api/docs/
 ```
 
-O BFF **não possui banco de dados próprio** para o domínio LOCUS: as views orquestram o `LocusClient`, que encaminha o GET e devolve status e corpo da resposta upstream.
+O BFF **não possui banco de dados próprio** para o domínio LOCUS: as views orquestram o `ServidoresService`, que usa o `http_client` do sigla-sdk para chamar o LOCUS.
 
 ## Tecnologias
 
@@ -107,12 +107,10 @@ A API fica em `http://localhost:8001`.
 | `GET` | `/health` | — |
 | `GET` | `/api/v1/locus/servidores/?status=ATIVO` | `/api/v1/servidores-ativos/` |
 | `GET` | `/api/v1/locus/servidores/?status=VACANCIADO` | `/api/v1/servidores-vacanciados/` |
-| `GET` | `/api/v1/locus/servidores-ativos/` | `/api/v1/servidores-ativos/` (legado) |
-| `GET` | `/api/v1/locus/servidores-vacanciados/` | `/api/v1/servidores-vacanciados/` (legado) |
 | `GET` | `/api/schema/` | — |
 | `GET` | `/api/docs/` | — |
 
-Se `LOCUS_API_URL` não estiver configurado, os endpoints de proxy respondem `503` com `{"detail": "LOCUS_API_URL não configurado"}`.
+Se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP ≥ 400), o BFF responde `500`.
 
 ## Testes, lint e documentação
 
@@ -133,8 +131,7 @@ SME-SIGLA-BFF/
 ├── apps/
 │   ├── core/                 # healthcheck e utilitários (ex.: mascarar_headers)
 │   └── locus/                # proxy para o LOCUS-BACKEND
-│       ├── clients.py        # LocusClient (HTTP)
-│       └── servidores/       # ativos e vacanciados
+│       └── servidores/       # service/views com http_client do sigla-sdk
 ├── config/                   # settings, urls, wsgi
 ├── docs/                     # documentação Sphinx
 ├── requirements/             # base / local / production

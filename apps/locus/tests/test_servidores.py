@@ -2,60 +2,32 @@
 
 from unittest.mock import MagicMock, patch
 
+import pytest
+import requests
 from django.test import Client, override_settings
+from locus.servidores.exceptions import LocusServiceError
+from locus.servidores.services import ServidoresService
 
 
 def _mock_get_ok(mock_get, corpo=None):
     mock_resp = MagicMock()
     mock_resp.status_code = 200
     mock_resp.content = b'{"results":[]}'
-    mock_resp.json.return_value = corpo if corpo is not None else {"results": []}
+    mock_resp.json.return_value = (
+        corpo if corpo is not None else {"results": []}
+    )
+    mock_resp.text = mock_resp.content.decode()
     mock_get.return_value = mock_resp
 
 
 @override_settings(LOCUS_API_URL="", LOCUS_API_KEY="")
-def test_servidores_ativos_sem_url_retorna_503():
-    response = Client().get("/api/v1/locus/servidores-ativos/")
-
-    assert response.status_code == 503
-    assert "LOCUS_API_URL" in response.json()["detail"]
+def test_servidores_sem_url_levanta_locus_service_error():
+    with pytest.raises(LocusServiceError, match="LOCUS_API_URL"):
+        ServidoresService().listar("ATIVO", {"search": "x"})
 
 
 @override_settings(LOCUS_API_URL="http://locus.test", LOCUS_API_KEY="chave")
-@patch("locus.clients.requests.get")
-def test_servidores_ativos_repassa_query_params(mock_get):
-    _mock_get_ok(mock_get)
-
-    response = Client().get(
-        "/api/v1/locus/servidores-ativos/", {"dre": "1", "page": "2"}
-    )
-
-    assert response.status_code == 200
-    assert response.json() == {"results": []}
-    mock_get.assert_called_once()
-    args, kwargs = mock_get.call_args
-    assert args[0] == "http://locus.test/api/v1/servidores-ativos/"
-    assert kwargs["params"] == {"dre": "1", "page": "2"}
-    assert kwargs["headers"]["X-API-Key"] == "chave"
-
-
-@override_settings(LOCUS_API_URL="http://locus.test", LOCUS_API_KEY="chave")
-@patch("locus.clients.requests.get")
-def test_servidores_vacanciados_get(mock_get):
-    _mock_get_ok(mock_get, {})
-
-    response = Client().get(
-        "/api/v1/locus/servidores-vacanciados/", {"rf": "123"}
-    )
-
-    assert response.status_code == 200
-    args, kwargs = mock_get.call_args
-    assert args[0] == "http://locus.test/api/v1/servidores-vacanciados/"
-    assert kwargs["params"] == {"rf": "123"}
-
-
-@override_settings(LOCUS_API_URL="http://locus.test", LOCUS_API_KEY="chave")
-@patch("locus.clients.requests.get")
+@patch("locus.servidores.services.http_client.get")
 def test_servidores_status_ativo_chama_locus_ativos(mock_get):
     _mock_get_ok(mock_get)
 
@@ -65,14 +37,17 @@ def test_servidores_status_ativo_chama_locus_ativos(mock_get):
     )
 
     assert response.status_code == 200
+    assert response.json() == {"results": []}
+    mock_get.assert_called_once()
     args, kwargs = mock_get.call_args
     assert args[0] == "http://locus.test/api/v1/servidores-ativos/"
     assert kwargs["params"] == {"search": "candidato", "page": "1"}
     assert "status" not in kwargs["params"]
+    assert kwargs["headers"]["X-API-Key"] == "chave"
 
 
 @override_settings(LOCUS_API_URL="http://locus.test", LOCUS_API_KEY="chave")
-@patch("locus.clients.requests.get")
+@patch("locus.servidores.services.http_client.get")
 def test_servidores_status_vacanciado_chama_locus_vacanciados(mock_get):
     _mock_get_ok(mock_get)
 
@@ -101,3 +76,31 @@ def test_servidores_status_invalido_retorna_400():
 
     assert response.status_code == 400
     assert "ATIVO" in response.json()["detail"]
+
+
+@override_settings(LOCUS_API_URL="http://locus.test", LOCUS_API_KEY="chave")
+@patch("locus.servidores.services.http_client.get")
+def test_servidores_erro_http_do_locus_retorna_400(mock_get):
+    mock_resp = MagicMock()
+    mock_resp.status_code = 500
+    mock_resp.content = b'{"detail":"erro"}'
+    mock_resp.text = '{"detail":"erro"}'
+    mock_get.return_value = mock_resp
+
+    response = Client().get(
+        "/api/v1/locus/servidores/", {"status": "ATIVO"}
+    )
+
+    assert response.status_code == 400
+
+
+@override_settings(LOCUS_API_URL="http://locus.test", LOCUS_API_KEY="chave")
+@patch("locus.servidores.services.http_client.get")
+def test_servidores_erro_de_conexao_retorna_400(mock_get):
+    mock_get.side_effect = requests.ConnectionError("offline")
+
+    response = Client().get(
+        "/api/v1/locus/servidores/", {"status": "ATIVO"}
+    )
+
+    assert response.status_code == 400

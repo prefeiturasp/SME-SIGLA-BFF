@@ -31,7 +31,7 @@ Pasta ``apps/``
 **Para que serve:**
 
 - Healthcheck (``GET /health``)
-- Mascaramento de API key em logs HTTP (``mascarar_headers``)
+- Mascaramento de API key e Authorization em logs HTTP (``mascarar_headers``)
 
 **Principais partes internas:**
 
@@ -59,9 +59,9 @@ Pasta ``apps/``
 
 **Para que serve:**
 
-- Encaminhar GETs de servidores ativos e vacanciados
-- Autenticar no LOCUS com API key
-- Propagar status e corpo da resposta upstream
+- Expor a rota unificada ``/api/v1/locus/servidores/?status=ATIVO|VACANCIADO``
+- Traduzir ``status`` para o path correspondente no LOCUS
+- Autenticar no LOCUS com API key e JWT do usuário (via ``http_client`` do sigla-sdk)
 
 **Principais partes internas:**
 
@@ -71,16 +71,14 @@ Pasta ``apps/``
 
    * - Subpasta / arquivo
      - Função
-   * - ``clients.py``
-     - ``LocusClient`` (GET HTTP + logs mascarados)
    * - ``urls.py``
      - Agrega rotas de servidores
    * - ``servidores/``
-     - Views, services e urls de ativos/vacanciados
+     - Views, services, exceptions e urls
    * - ``tests/``
      - Testes do proxy de servidores
 
-**Exemplo:** O frontend chama ``GET /api/v1/locus/servidores-ativos/?nome=Ana``; o service monta o path ``/api/v1/servidores-ativos/`` e o ``LocusClient`` executa o GET no LOCUS.
+**Exemplo:** O frontend chama ``GET /api/v1/locus/servidores/?status=ATIVO&search=Ana``; o service remove ``status``, monta o path ``/api/v1/servidores-ativos/`` no LOCUS e executa o GET com ``http_client``.
 
 Pasta ``config/``
 -----------------
@@ -96,7 +94,7 @@ Pasta ``config/``
    * - Arquivo
      - Função
    * - ``settings.py``
-     - Apps, CORS, JWT, ``MS_PATH``, ``LOCUS_API_URL``, ``LOCUS_API_KEY``
+     - Apps, CORS, JWT, LOCUS, Elastic APM, logging JSON (sigla-sdk)
    * - ``settings_test.py``
      - Configuração usada pelos testes automatizados
    * - ``urls.py``
@@ -120,7 +118,7 @@ Pasta ``requirements/``
    * - Arquivo
      - Conteúdo
    * - ``base.txt``
-     - Dependências essenciais (Django, DRF, JWT, CORS, requests)
+     - Dependências essenciais (Django, DRF, JWT, CORS, sigla-sdk, elastic-apm)
    * - ``local.txt``
      - Desenvolvimento (pytest, ruff, Sphinx)
    * - ``production.txt``
@@ -159,8 +157,8 @@ API — endpoints principais (referência)
 ---------------------------------------
 
 - ``GET /health`` — Healthcheck
-- ``GET /api/v1/locus/servidores-ativos/`` — Proxy para servidores ativos no LOCUS
-- ``GET /api/v1/locus/servidores-vacanciados/`` — Proxy para servidores vacanciados no LOCUS
+- ``GET /api/v1/locus/servidores/?status=ATIVO`` — Proxy para servidores ativos no LOCUS
+- ``GET /api/v1/locus/servidores/?status=VACANCIADO`` — Proxy para servidores vacanciados no LOCUS
 
 Comandos úteis
 --------------
