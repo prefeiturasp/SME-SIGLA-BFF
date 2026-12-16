@@ -2,17 +2,12 @@
 
 from django.urls import path
 
-from .views import ServidoresAtivosView, ServidoresVacanciadosView
+from .views import ServidoresView
 
 urlpatterns = [
     path(
-        "servidores-ativos/",
-        ServidoresAtivosView.as_view(),
-        name="servidores-ativos",
-    ),
-    path(
-        "servidores-vacanciados/",
-        ServidoresVacanciadosView.as_view(),
-        name="servidores-vacanciados",
+        "servidores/",
+        ServidoresView.as_view(),
+        name="servidores",
     ),
 ]

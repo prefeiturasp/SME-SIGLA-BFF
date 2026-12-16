@@ -1,9 +1,19 @@
 """Serviços de servidores do LOCUS-BACKEND."""
 
+import logging
 from typing import Any
 
-from locus.clients import LocusClient
-import logging
+import requests
+from core.http_log import mascarar_headers
+from django.conf import settings
+from locus.servidores.exceptions import LocusServiceError
+from sigla_sdk.http.api_client import http_client
+
+logger = logging.getLogger(__name__)
+
+STATUS_ATIVO = "ATIVO"
+STATUS_VACANCIADO = "VACANCIADO"
+STATUS_PERMITIDOS = frozenset({STATUS_ATIVO, STATUS_VACANCIADO})
 
 
 def _normalizar_params(params: dict[str, Any]) -> dict[str, Any]:
@@ -17,29 +27,89 @@ def _normalizar_params(params: dict[str, Any]) -> dict[str, Any]:
 
 
 class ServidoresService:
-    """Orquestra GETs de servidores ativos e vacanciados."""
+    """Orquestra GETs de servidores no LOCUS."""
 
-    PATH_ATIVOS = "/api/v1/servidores-ativos/"
-    PATH_VACANCIADOS = "/api/v1/servidores-vacanciados/"
+    PATH_SERVIDORES = "/api/v1/servidores/"
+    TIMEOUT_SEGUNDOS = 30
 
-    def __init__(self, client: LocusClient | None = None) -> None:
-        """Recebe o client HTTP do LOCUS (ou cria o padrão)."""
-        self.client = client or LocusClient()
+    def __init__(self) -> None:
+        """Inicializa URL base e headers de serviço do LOCUS."""
+        self.base_url = settings.LOCUS_API_URL.rstrip("/")
+        self.timeout_seconds = self.TIMEOUT_SEGUNDOS
+        self.headers: dict[str, str] = {
+            "Accept": "application/json",
+            settings.API_KEY_HEADER: settings.LOCUS_API_KEY,
+        }
 
-    def listar_ativos(self, params: dict[str, Any]) -> tuple[Any, int]:
-        """GET servidores ativos no LOCUS, repassando todos os params."""
-        logging.info(f"Listando servidores ativos com params: {params}")
-        resposta = self.client.get(
-            self.PATH_ATIVOS, params=_normalizar_params(params)
+    def listar(
+        self, status_servidor: str, params: dict[str, Any]
+    ) -> dict[str, Any]:
+        """GET em /api/v1/servidores/ no LOCUS com status e demais params."""
+        if not self.base_url:
+            logger.warning(
+                "LOCUS_API_URL não configurado | "
+                f"headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError("LOCUS_API_URL não configurado")
+
+        params_locus = _normalizar_params(params)
+        url = f"{self.base_url}{self.PATH_SERVIDORES}"
+        logger.info(
+            "Listando servidores no LOCUS-BACKEND | "
+            f"url={url} status={status_servidor} params={params_locus} "
+            f"headers={mascarar_headers(self.headers)} "
+            f"timeout_seconds={self.timeout_seconds}"
         )
-        corpo = resposta.json() if resposta.content else {}
-        return corpo, resposta.status_code
+        try:
+            resposta = http_client.get(
+                url,
+                params=params_locus,
+                headers=self.headers,
+                timeout=self.timeout_seconds,
+            )
+        except requests.RequestException as exc:
+            logger.exception(
+                "Erro de conexão com o LOCUS-BACKEND | "
+                f"erro={exc} headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError(
+                f"Falha ao conectar no LOCUS-BACKEND: {exc}"
+            ) from exc
+        except Exception as exc:
+            logger.exception(
+                "Erro inesperado ao chamar o LOCUS-BACKEND | "
+                f"erro={exc} headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError(
+                f"Erro inesperado ao chamar o LOCUS-BACKEND: {exc}"
+            ) from exc
 
-    def listar_vacanciados(self, params: dict[str, Any]) -> tuple[Any, int]:
-        """GET servidores vacanciados no LOCUS, repassando todos os params."""
-        logging.info(f"Listando servidores vacanciados com params: {params}")
-        resposta = self.client.get(
-            self.PATH_VACANCIADOS, params=_normalizar_params(params)
+        if resposta.status_code >= 400:
+            logger.error(
+                "LOCUS-BACKEND retornou erro | "
+                f"status_code={resposta.status_code} "
+                f"response={resposta.text} "
+                f"headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError(
+                f"LOCUS-BACKEND retornou status {resposta.status_code}: "
+                f"{resposta.text}"
+            )
+
+        dados = resposta.json() if resposta.content else {}
+        if not isinstance(dados, dict):
+            dados = {}
+
+        logger.info(
+            "Servidores encontrados no LOCUS-BACKEND | "
+            f"url={url} status={status_servidor} "
+            f"status_code={resposta.status_code} "
+            f"data={str(dados)[:200]} "
+            f"headers={mascarar_headers(self.headers)} "
+            f"timeout_seconds={self.timeout_seconds}"
         )
-        corpo = resposta.json() if resposta.content else {}
-        return corpo, resposta.status_code
+        return dados

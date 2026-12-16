@@ -6,15 +6,14 @@ O que é este módulo?
 
 O **SME-SIGLA-BFF** (Backend for Frontend) é a camada intermediária que os frontends da SIGLA usam para consultar dados de **servidores** mantidos no **LOCUS-BACKEND**.
 
-Em termos simples: o frontend não fala direto com o LOCUS. Ele chama o BFF; o BFF autentica a chamada ao LOCUS com API key, **repassa os filtros** (query params) e devolve a resposta — status e corpo — sem guardar esses dados em banco próprio.
+Em termos simples: o frontend não fala direto com o LOCUS. Ele chama o BFF; o BFF autentica a chamada ao LOCUS com API key (e repassa o JWT do usuário quando houver), **repassa os filtros** (query params) e devolve a resposta — sem guardar esses dados em banco próprio.
 
 Para que serve?
 ---------------
 
 O sistema permite que a equipe e os frontends da SIGLA:
 
-- **Consultem servidores ativos** cadastrados no LOCUS
-- **Consultem servidores vacanciados** no LOCUS
+- **Consultem servidores ativos ou vacanciados** no LOCUS por uma rota unificada
 - **Reusem a autenticação JWT** já adotada nos demais microsserviços
 - **Mantenham a API key do LOCUS** apenas no backend (não no navegador)
 - **Verifiquem a saúde do serviço** via ``/health``
@@ -31,11 +30,11 @@ Este módulo **não trabalha sozinho**. Ele se integra com outros sistemas:
    * - Sistema
      - Papel no fluxo do BFF
    * - **Frontend SIGLA / LOCUS**
-     - Consome os endpoints de servidores
+     - Consome o endpoint unificado de servidores
    * - **LOCUS-BACKEND**
      - Fonte da verdade dos dados de servidores
    * - **Demais microsserviços SIGLA**
-     - Compartilham o mesmo padrão de JWT (``JWT_SIGNING_KEY``)
+     - Compartilham o mesmo padrão de JWT (``JWT_SIGNING_KEY``) e do ``sigla-sdk``
 
 O BFF é a **porta de entrada** dos frontends para dados do LOCUS, isolando credenciais e contratos HTTP.
 
@@ -45,10 +44,10 @@ Exemplo prático do dia a dia
 Imagine o seguinte cenário:
 
 1. Um analista abre a tela de consulta de **servidores ativos** no frontend.
-2. O frontend envia ``GET /api/v1/locus/servidores-ativos/?nome=Maria`` para o BFF (com JWT, se aplicável).
-3. O BFF monta a chamada ao LOCUS em ``/api/v1/servidores-ativos/`` com os mesmos params e o header de API key.
-4. O LOCUS responde com a lista filtrada; o BFF **devolve o mesmo status e corpo**.
-5. Se a URL do LOCUS não estiver configurada, o BFF responde ``503`` avisando que o serviço upstream não está disponível.
+2. O frontend envia ``GET /api/v1/locus/servidores/?status=ATIVO&search=Maria`` para o BFF (com JWT, se aplicável).
+3. O BFF monta a chamada ao LOCUS em ``/api/v1/servidores/`` com os mesmos query params (incluindo ``status``), a API key e o JWT do usuário (via ``http_client`` do sigla-sdk).
+4. O LOCUS responde com a lista filtrada; em sucesso o BFF devolve o JSON.
+5. Se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP de erro), o BFF responde ``400``.
 
 Fluxo resumido
 --------------
@@ -57,17 +56,14 @@ Fluxo resumido
 
    Frontend
       |
-      |  GET /api/v1/locus/servidores-ativos/?...
-      |  GET /api/v1/locus/servidores-vacanciados/?...
+      |  GET /api/v1/locus/servidores/?status=ATIVO|VACANCIADO&...
       v
    SME-SIGLA-BFF
       |
-      |  LocusClient + API key
-      |  (headers mascarados nos logs)
+      |  http_client (sigla-sdk) + X-API-Key + JWT
+      |  → LOCUS GET /api/v1/servidores/?status=...&...
       v
    LOCUS-BACKEND
-      /api/v1/servidores-ativos/
-      /api/v1/servidores-vacanciados/
 
 Tecnologias utilizadas (referência rápida)
 ------------------------------------------
@@ -77,6 +73,7 @@ Para quem precisa de contexto técnico sem entrar no código:
 - **Django** — framework web que estrutura o projeto
 - **Django REST Framework** — expõe a API consumida pelo frontend
 - **SimpleJWT** — autenticação JWT alinhada aos demais microsserviços
-- **requests** — cliente HTTP para o LOCUS-BACKEND
+- **sigla-sdk** — ``http_client``, correlation id e repasse do JWT
+- **elastic-apm** — observabilidade no padrão dos demais MS
 - **django-cors-headers** — liberação de origem para os frontends
 - **python-dotenv** — leitura de variáveis de ambiente

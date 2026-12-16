@@ -8,10 +8,10 @@ Papel do BFF
 
 O BFF **não é a fonte da verdade** dos dados de servidores. Ele:
 
-- Recebe o GET do frontend
-- Repassa **todos** os query params ao LOCUS
-- Devolve o **status HTTP** e o **corpo JSON** retornados pelo LOCUS
-- Não persiste esses resultados em banco local
+- Recebe o GET do frontend na rota unificada de servidores
+- Exige o parâmetro ``status`` (``ATIVO`` ou ``VACANCIADO``)
+- Repassa a query (incluindo ``status``) ao LOCUS em ``/api/v1/servidores/``
+- Em falha de integração, responde ``400`` (não persiste dados em banco local)
 
 Configuração obrigatória do LOCUS
 ---------------------------------
@@ -22,44 +22,54 @@ Para os endpoints de proxy funcionarem:
 2. ``LOCUS_API_KEY`` deve conter a chave aceita pelo LOCUS.
 3. ``API_KEY_HEADER`` define o nome do header (padrão: ``X-API-Key``).
 
-Se ``LOCUS_API_URL`` estiver vazio, o cliente HTTP levanta erro e as views respondem:
+Se ``LOCUS_API_URL`` estiver vazio ou a chamada ao LOCUS falhar, o service levanta ``LocusServiceError`` e a view responde:
 
-- Status: ``503 Service Unavailable``
-- Corpo: ``{"detail": "LOCUS_API_URL não configurado"}``
+- Status: ``400 Bad Request``
+- Corpo: ``{"detail": "..."}`` com a mensagem do erro
+
+Parâmetro ``status``
+--------------------
+
+Na rota ``GET /api/v1/locus/servidores/``:
+
+- ``status`` é **obrigatório**
+- Valores aceitos: ``ATIVO`` e ``VACANCIADO``
+- Valor ausente ou inválido → ``400 Bad Request``
+- O ``status`` **é** repassado ao LOCUS junto com os demais query params
 
 Repasse de query params
 -----------------------
 
-Todos os parâmetros da query string do frontend são encaminhados ao LOCUS.
+Todos os parâmetros da query string do frontend, **incluindo** ``status``, são encaminhados ao LOCUS.
 
 Quando o Django entrega um ``QueryDict`` (múltiplos valores na mesma chave), o BFF **normaliza** os params:
 
 - Um único valor → enviado como valor simples
 - Vários valores na mesma chave → enviados como lista
 
-Assim filtros do frontend (nome, código, paginação, etc.) chegam intactos ao LOCUS.
+Assim filtros do frontend (busca, paginação, etc.) chegam intactos ao LOCUS.
 
 Endpoints e caminhos upstream
 -----------------------------
 
+A API pública do BFF e o path no LOCUS são únicos:
+
 .. list-table:: Mapeamento BFF → LOCUS
    :header-rows: 1
-   :widths: 35 65
+   :widths: 45 55
 
    * - Endpoint do BFF
      - Caminho no LOCUS
-   * - ``GET /api/v1/locus/servidores-ativos/``
-     - ``GET /api/v1/servidores-ativos/``
-   * - ``GET /api/v1/locus/servidores-vacanciados/``
-     - ``GET /api/v1/servidores-vacanciados/``
+   * - ``GET /api/v1/locus/servidores/?status=ATIVO|VACANCIADO``
+     - ``GET /api/v1/servidores/?status=ATIVO|VACANCIADO``
 
-O BFF **não altera** o significado dos filtros: regras de negócio de listagem, ordenação e paginação ficam no LOCUS.
+O BFF **não altera** o significado dos filtros: regras de listagem, ordenação e paginação ficam no LOCUS.
 
 Resposta ao cliente
 -------------------
 
-- Em sucesso ou erro retornado pelo LOCUS, o BFF propaga o **mesmo status** e o JSON do corpo (quando houver conteúdo).
-- Resposta sem corpo do LOCUS vira ``{}`` no BFF.
+- Em sucesso, o BFF devolve o JSON retornado pelo LOCUS (corpo vazio vira ``{}``).
+- Em erro de conexão, HTTP ≥ 400 do LOCUS ou URL não configurada → ``400`` com ``LocusServiceError``.
 - Timeout padrão da chamada HTTP ao LOCUS: **30 segundos**.
 
 Autenticação
@@ -67,12 +77,13 @@ Autenticação
 
 - O DRF está configurado com ``JWTStatelessUserAuthentication`` (SimpleJWT).
 - A permissão padrão atual é ``AllowAny`` (o endpoint pode ser chamado sem usuário autenticado, salvo restrições futuras ou no gateway).
-- A chave ``JWT_SIGNING_KEY`` deve ser a **mesma** usada pelos demais microsserviços do ambiente, para tokens emitidos em um serviço serem aceitos em outro.
+- Quando o frontend envia ``Authorization: Bearer <token>``, o ``CorrelationIdMiddleware`` do sigla-sdk guarda o header e o ``http_client`` o repassa ao LOCUS, junto com a ``X-API-Key``.
+- A chave ``JWT_SIGNING_KEY`` deve ser a **mesma** usada pelos demais microsserviços do ambiente.
 
 Logs e proteção de segredos
 ---------------------------
 
-Nas chamadas ao LOCUS, os logs registram URL, params, timeout e headers. O valor do header de API key é **mascarado** (apenas os três primeiros caracteres + ``****``), para não vazar a chave em arquivos de log.
+Nas chamadas ao LOCUS, os logs registram correlation id, URL, params, timeout, status e headers. Valores de API key e ``Authorization`` são **mascarados** (três primeiros caracteres + ``****``). Os logs seguem o formatter JSON do sigla-sdk, no padrão dos demais microsserviços.
 
 Healthcheck
 -----------

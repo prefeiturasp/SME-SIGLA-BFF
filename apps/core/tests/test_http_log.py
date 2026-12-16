@@ -24,3 +24,15 @@ def test_mascarar_headers_ignora_outro_nome_de_header():
     """Não mascara header com nome diferente de API_KEY_HEADER."""
     headers = {"X-Api-Key": "api-key-agenda", "Accept": "application/json"}
     assert mascarar_headers(headers) == headers
+
+
+@override_settings(API_KEY_HEADER="X-API-Key")
+def test_mascarar_headers_mascara_authorization():
+    """Mascara o Bearer do usuário nos logs."""
+    headers = {
+        "Accept": "application/json",
+        "Authorization": "Bearer jwt-secreto",
+    }
+    mascarados = mascarar_headers(headers)
+    assert mascarados["Authorization"] == "Bea****"
+    assert headers["Authorization"] == "Bearer jwt-secreto"

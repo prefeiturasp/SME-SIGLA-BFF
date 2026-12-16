@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 DJANGO_ENVIRONMENT = os.environ.get("DJANGO_ENVIRONMENT", "local")
+AMBIENTE_APLICACAO = os.environ.get("AMBIENTE_APLICACAO", DJANGO_ENVIRONMENT)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -24,6 +25,7 @@ ALLOWED_HOSTS = os.environ.get(
 ).split(",")
 
 INSTALLED_APPS = [
+    "elasticapm.contrib.django",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.staticfiles",
@@ -37,6 +39,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "elasticapm.contrib.django.middleware.TracingMiddleware",
+    "sigla_sdk.middlewares.CorrelationIdMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -65,6 +69,8 @@ TIME_ZONE = "America/Sao_Paulo"
 USE_I18N = True
 USE_TZ = True
 
+STATIC_URL = "static/"
+
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
 
@@ -82,6 +88,101 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "json": {
+            "()": "sigla_sdk.logging.json_formatter.CustomJsonFormatter",
+            "format": (
+                "%(levelname)s %(asctime)s %(module)s %(filename)s "
+                "%(lineno)d %(funcName)s %(message)s"
+            ),
+        },
+    },
+    "handlers": {
+        "console": {
+            "level": "DEBUG",
+            "class": "logging.StreamHandler",
+            "formatter": "json",
+        },
+        "elasticapm": {
+            "level": "DEBUG",
+            "class": "elasticapm.contrib.django.handlers.LoggingHandler",
+        },
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console", "elasticapm"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "locus": {
+            "handlers": ["console", "elasticapm"],
+            "level": "DEBUG",
+            "propagate": False,
+        },
+        "core": {
+            "handlers": ["console", "elasticapm"],
+            "level": "DEBUG",
+            "propagate": False,
+        },
+        "django.request_logger": {
+            "handlers": ["console", "elasticapm"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "django.server": {
+            "handlers": ["console", "elasticapm"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+        "elasticapm.errors": {
+            "level": "ERROR",
+            "handlers": ["console"],
+            "propagate": False,
+        },
+        "elasticapm.logging": {
+            "level": "INFO",
+            "handlers": ["console"],
+            "propagate": False,
+        },
+    },
+}
+
+ELASTIC_APM = {
+    "SERVICE_NAME": os.environ.get(
+        "ELASTIC_APM_SERVICE_NAME", "SME-SIGLA-BFF"
+    ),
+    "SECRET_TOKEN": os.environ.get("ELASTIC_APM_SECRET_TOKEN", ""),
+    "SERVER_URL": os.environ.get(
+        "ELASTIC_APM_SERVER_URL", "http://localhost:8200"
+    ),
+    "SERVER_TIMEOUT": os.environ.get("ELASTIC_APM_SERVER_TIMEOUT", "35s"),
+    "ENVIRONMENT": os.environ.get(
+        "ELASTIC_APM_ENVIRONMENT", AMBIENTE_APLICACAO
+    ),
+    "ENABLED": os.environ.get("ELASTIC_APM_ENABLED", "0") == "1",
+    "DEBUG": os.environ.get("ELASTIC_APM_DEBUG", "0") == "1",
+    "TRANSACTION_SAMPLE_RATE": float(
+        os.environ.get("ELASTIC_APM_TRANSACTION_SAMPLE_RATE", "0.3")
+    ),
+    "DJANGO_TRANSACTION_NAME_FROM_ROUTE": True,
+    "CAPTURE_BODY": os.environ.get("ELASTIC_APM_CAPTURE_BODY", "off"),
+    "CAPTURE_HEADERS": os.environ.get("ELASTIC_APM_CAPTURE_HEADERS", "0")
+    == "1",
+    "SANITIZE_FIELD_NAMES": [
+        "password",
+        "passwd",
+        "secret",
+        "token",
+        "authorization",
+        "api_key",
+        "x-api-key",
+        "cookie",
+    ],
+}
+
 DESCRICAO_API = """
 API do **BFF** da SIGLA (SME-SP). Expõe as consultas de servidores
 consumidas pelos frontends e faz proxy para o LOCUS-BACKEND, sem
@@ -93,20 +194,26 @@ Envie o token **JWT** emitido pelo microsserviço de usuários no header
 `Authorization: Bearer <token>`. As rotas atendem chamadas sem
 credencial, mas uma credencial **inválida** é recusada.
 
+Quando o JWT estiver presente, o `CorrelationIdMiddleware` do sigla-sdk
+guarda o token e o `http_client` o repassa ao LOCUS-BACKEND, junto com a
+`X-API-Key` de serviço.
+
 ## Endpoints
 
 - `GET /health`: verificação de saúde do serviço.
-- `GET /api/v1/locus/servidores-ativos/`: lista servidores ativos.
-- `GET /api/v1/locus/servidores-vacanciados/`: lista servidores
-  vacanciados.
+- `GET /api/v1/locus/servidores/?status=ATIVO`: lista servidores
+  ativos (proxy para `/api/v1/servidores/?status=ATIVO` no LOCUS).
+- `GET /api/v1/locus/servidores/?status=VACANCIADO`: lista
+  servidores vacanciados (proxy para
+  `/api/v1/servidores/?status=VACANCIADO` no LOCUS).
 
-Todos os query params da requisição são repassados ao LOCUS.
+O parâmetro `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e é
+repassado ao LOCUS junto com os demais query params.
 
 ## Erros
 
-- **503** com `{"detail": "LOCUS_API_URL não configurado"}`: URL do
-  LOCUS ausente.
-- Demais status e corpos são os devolvidos pelo LOCUS-BACKEND.
+- **400** com detalhe sobre `status` ausente ou inválido.
+- **400** quando a chamada ao LOCUS falha (conexão ou HTTP de erro).
 """
 
 SPECTACULAR_SETTINGS = {
@@ -116,17 +223,10 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "TAGS": [
         {
-            "name": "Servidores ativos",
+            "name": "Servidores",
             "description": (
-                "Consulta de servidores ativos via proxy para o "
-                "LOCUS-BACKEND."
-            ),
-        },
-        {
-            "name": "Servidores vacanciados",
-            "description": (
-                "Consulta de servidores vacanciados via proxy para o "
-                "LOCUS-BACKEND."
+                "Consulta de servidores via proxy para o LOCUS-BACKEND. "
+                "Use status=ATIVO ou status=VACANCIADO."
             ),
         },
     ],
