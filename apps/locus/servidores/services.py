@@ -113,3 +113,147 @@ class ServidoresService:
             f"timeout_seconds={self.timeout_seconds}"
         )
         return dados
+
+    def listar_historico_atualizacoes(
+        self, registro_funcional: str
+    ) -> list[Any] | dict[str, Any]:
+        """GET em /api/v1/servidores/<rf>/historico-atualizacoes/."""
+        if not self.base_url:
+            logger.warning(
+                "LOCUS_API_URL não configurado | "
+                f"headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError("LOCUS_API_URL não configurado")
+
+        url = f"{self.base_url}{self.PATH_SERVIDORES}{registro_funcional}/historico-atualizacoes/" # noqa: E501
+        logger.info(
+            "Listando histórico de atualizações no LOCUS-BACKEND | "
+            f"url={url} registro_funcional={registro_funcional} "
+            f"headers={mascarar_headers(self.headers)} "
+            f"timeout_seconds={self.timeout_seconds}"
+        )
+        try:
+            resposta = http_client.get(
+                url,
+                headers=self.headers,
+                timeout=self.timeout_seconds,
+            )
+        except requests.RequestException as exc:
+            logger.exception(
+                "Erro de conexão com o LOCUS-BACKEND | "
+                f"erro={exc} headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError(
+                f"Falha ao conectar no LOCUS-BACKEND: {exc}"
+            ) from exc
+        except Exception as exc:
+            logger.exception(
+                "Erro inesperado ao chamar o LOCUS-BACKEND | "
+                f"erro={exc} headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError(
+                f"Erro inesperado ao chamar o LOCUS-BACKEND: {exc}"
+            ) from exc
+
+        if resposta.status_code >= 400:
+            logger.error(
+                "LOCUS-BACKEND retornou erro | "
+                f"status_code={resposta.status_code} "
+                f"response={resposta.text} "
+                f"headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError(
+                f"LOCUS-BACKEND retornou status {resposta.status_code}: "
+                f"{resposta.text}"
+            )
+
+        dados = resposta.json() if resposta.content else []
+        logger.info(
+            "Históricos encontrados no LOCUS-BACKEND | "
+            f"url={url} registro_funcional={registro_funcional} "
+            f"status_code={resposta.status_code} "
+            f"data={str(dados)[:200]} "
+            f"headers={mascarar_headers(self.headers)} "
+            f"timeout_seconds={self.timeout_seconds}"
+        )
+        return dados
+
+    def criar_historico_atualizacao(
+        self, registro_funcional: str, payload: dict[str, Any]
+    ) -> dict[str, Any]:
+        """POST em /api/v1/servidores/<rf>/historico-atualizacoes/."""
+        if not self.base_url:
+            logger.warning(
+                "LOCUS_API_URL não configurado | "
+                f"headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError("LOCUS_API_URL não configurado")
+
+        url = f"{self.base_url}{self.PATH_SERVIDORES}{registro_funcional}/historico-atualizacoes/" # noqa: E501
+        headers = {
+            **self.headers,
+            "Content-Type": "application/json",
+        }
+        logger.info(
+            "Criando histórico de atualização no LOCUS-BACKEND | "
+            f"url={url} registro_funcional={registro_funcional} "
+            f"payload={payload} headers={mascarar_headers(headers)} "
+            f"timeout_seconds={self.timeout_seconds}"
+        )
+        try:
+            resposta = http_client.post(
+                url,
+                json=payload,
+                headers=headers,
+                timeout=self.timeout_seconds,
+            )
+        except requests.RequestException as exc:
+            logger.exception(
+                "Erro de conexão com o LOCUS-BACKEND | "
+                f"erro={exc} headers={mascarar_headers(headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError(
+                f"Falha ao conectar no LOCUS-BACKEND: {exc}"
+            ) from exc
+        except Exception as exc:
+            logger.exception(
+                "Erro inesperado ao chamar o LOCUS-BACKEND | "
+                f"erro={exc} headers={mascarar_headers(headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError(
+                f"Erro inesperado ao chamar o LOCUS-BACKEND: {exc}"
+            ) from exc
+
+        if resposta.status_code >= 400:
+            logger.error(
+                "LOCUS-BACKEND retornou erro | "
+                f"status_code={resposta.status_code} "
+                f"response={resposta.text} "
+                f"headers={mascarar_headers(headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError(
+                f"LOCUS-BACKEND retornou status {resposta.status_code}: "
+                f"{resposta.text}"
+            )
+
+        dados = resposta.json() if resposta.content else {}
+        if not isinstance(dados, dict):
+            dados = {}
+
+        logger.info(
+            "Histórico criado no LOCUS-BACKEND | "
+            f"url={url} registro_funcional={registro_funcional} "
+            f"status_code={resposta.status_code} "
+            f"data={str(dados)[:200]} "
+            f"headers={mascarar_headers(headers)} "
+            f"timeout_seconds={self.timeout_seconds}"
+        )
+        return dados
