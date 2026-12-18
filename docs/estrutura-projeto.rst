@@ -55,12 +55,14 @@ Pasta ``apps/``
 ``apps/locus/``
 ~~~~~~~~~~~~~~~
 
-**O que faz:** É o **coração** do BFF. Faz proxy das consultas de servidores para o LOCUS-BACKEND.
+**O que faz:** É o **coração** do BFF. Faz proxy das consultas de servidores
+e do histórico de atualizações para o LOCUS-BACKEND.
 
 **Para que serve:**
 
 - Expor a rota unificada ``/api/v1/locus/servidores/?status=ATIVO|VACANCIADO``
-- Traduzir ``status`` para o path correspondente no LOCUS
+- Expor ``GET``/``POST`` em ``/api/v1/locus/servidores/{rf}/historico-atualizacoes/``
+- Repassar ``status`` e demais query params ao LOCUS
 - Autenticar no LOCUS com API key e JWT do usuário (via ``http_client`` do sigla-sdk)
 
 **Principais partes internas:**
@@ -73,12 +75,24 @@ Pasta ``apps/``
      - Função
    * - ``urls.py``
      - Agrega rotas de servidores
-   * - ``servidores/``
-     - Views, services, exceptions e urls
+   * - ``servidores/urls.py``
+     - Rotas de listagem e histórico de atualizações
+   * - ``servidores/views.py``
+     - ``ServidoresViewSet`` (``list`` + action ``historico-atualizacoes``)
+   * - ``servidores/services.py``
+     - ``ServidoresService`` (``listar``,
+       ``listar_historico_atualizacoes``, ``criar_historico_atualizacao``)
+   * - ``servidores/exceptions.py``
+     - ``LocusServiceError``
    * - ``tests/``
-     - Testes do proxy de servidores
+     - Testes do proxy de servidores e histórico
 
-**Exemplo:** O frontend chama ``GET /api/v1/locus/servidores/?status=ATIVO&search=Ana``; o service monta ``/api/v1/servidores/`` no LOCUS com os mesmos params e executa o GET com ``http_client``.
+**Exemplos:**
+
+- Listagem: ``GET /api/v1/locus/servidores/?status=ATIVO&search=Ana`` →
+  LOCUS ``GET /api/v1/servidores/`` com os mesmos params.
+- Histórico: ``GET|POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/`` →
+  LOCUS ``/api/v1/servidores/{rf}/historico-atualizacoes/``.
 
 Pasta ``config/``
 -----------------
@@ -159,6 +173,8 @@ API — endpoints principais (referência)
 - ``GET /health`` — Healthcheck
 - ``GET /api/v1/locus/servidores/?status=ATIVO`` — Proxy para servidores ativos no LOCUS
 - ``GET /api/v1/locus/servidores/?status=VACANCIADO`` — Proxy para servidores vacanciados no LOCUS
+- ``GET /api/v1/locus/servidores/{rf}/historico-atualizacoes/`` — Lista históricos do servidor
+- ``POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/`` — Cria histórico do servidor
 
 Comandos úteis
 --------------
