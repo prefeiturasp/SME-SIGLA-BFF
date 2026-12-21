@@ -1,5 +1,6 @@
 """Testes das rotas de servidores do BFF."""
 
+import json
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -8,10 +9,6 @@ from django.test import Client, override_settings
 from locus.servidores.exceptions import LocusServiceError
 from locus.servidores.services import ServidoresService
 
-<<<<<<< Updated upstream
-
-def _mock_get_ok(mock_get, corpo=None):
-=======
 RF = "1234567"
 URL_SERVIDORES = "/api/v1/locus/servidores/"
 URL_DETALHE = f"{URL_SERVIDORES}{RF}/"
@@ -38,21 +35,21 @@ PATCH_PATCH = "locus.servidores.services.http_client.patch"
 
 
 def _mock_resp(mock_http, *, status_code=200, corpo=None, content=None):
->>>>>>> Stashed changes
     mock_resp = MagicMock()
-    mock_resp.status_code = 200
-    mock_resp.content = b'{"results":[]}'
-    mock_resp.json.return_value = (
-        corpo if corpo is not None else {"results": []}
+    mock_resp.status_code = status_code
+    if corpo is None:
+        corpo = {"results": []}
+    if content is None:
+        content = json.dumps(corpo).encode()
+    mock_resp.content = content
+    mock_resp.json.return_value = corpo
+    mock_resp.text = (
+        content.decode() if isinstance(content, bytes) else str(content)
     )
-    mock_resp.text = mock_resp.content.decode()
-    mock_get.return_value = mock_resp
+    mock_http.return_value = mock_resp
+    return mock_resp
 
 
-<<<<<<< Updated upstream
-@override_settings(LOCUS_API_URL="", LOCUS_API_KEY="")
-def test_servidores_sem_url_levanta_locus_service_error():
-=======
 def _get_servidores(**params):
     return Client().get(URL_SERVIDORES, params)
 
@@ -118,50 +115,76 @@ def _aplicar_erro(mock_http, tipo: str, status_code: int = 500) -> None:
     ],
 )
 def test_service_sem_url_levanta_erro(acao):
->>>>>>> Stashed changes
     with pytest.raises(LocusServiceError, match="LOCUS_API_URL"):
-        ServidoresService().listar("ATIVO", {"search": "x"})
+        acao()
 
 
-@override_settings(LOCUS_API_URL="http://locus.test", LOCUS_API_KEY="chave")
-@patch("locus.servidores.services.http_client.get")
-def test_servidores_status_ativo_chama_locus_servidores(mock_get):
-    _mock_get_ok(mock_get)
+@LOCUS
+@pytest.mark.parametrize(
+    "acao,patch_path,corpo,content,esperado",
+    [
+        (
+            lambda svc: svc.listar("ATIVO", {"status": "ATIVO"}),
+            PATCH_GET,
+            {},
+            b"",
+            {},
+        ),
+        (
+            lambda svc: svc.listar("ATIVO", {"status": "ATIVO"}),
+            PATCH_GET,
+            ["item"],
+            b'["item"]',
+            {},
+        ),
+        (
+            lambda svc: svc.listar_historico_atualizacoes(RF),
+            PATCH_GET,
+            [],
+            b"",
+            [],
+        ),
+        (
+            lambda svc: svc.criar_historico_atualizacao(RF, PAYLOAD_HISTORICO),
+            PATCH_POST,
+            {},
+            b"",
+            {},
+        ),
+        (
+            lambda svc: svc.criar_historico_atualizacao(RF, PAYLOAD_HISTORICO),
+            PATCH_POST,
+            ["x"],
+            b'["x"]',
+            {},
+        ),
+    ],
+    ids=[
+        "listar_vazio",
+        "listar_nao_dict",
+        "historico_vazio",
+        "criar_vazio",
+        "criar_nao_dict",
+    ],
+)
+def test_service_resposta_default(acao, patch_path, corpo, content, esperado):
+    with patch(patch_path) as mock_http:
+        _mock_resp(mock_http, status_code=201, corpo=corpo, content=content)
+        assert acao(ServidoresService()) == esperado
 
-    response = Client().get(
-        "/api/v1/locus/servidores/",
-        {"status": "ATIVO", "search": "candidato", "page": "1"},
-    )
 
-    assert response.status_code == 200
-    assert response.json() == {"results": []}
-    mock_get.assert_called_once()
-    args, kwargs = mock_get.call_args
-    assert args[0] == "http://locus.test/api/v1/servidores/"
-    assert kwargs["params"] == {
-        "status": "ATIVO",
-        "search": "candidato",
-        "page": "1",
-    }
-    assert kwargs["headers"]["X-API-Key"] == "chave"
+@LOCUS
+@patch(PATCH_GET)
+def test_servidores_params_multivalor(mock_get):
+    _mock_resp(mock_get)
+    params = MagicMock()
+    params.lists.return_value = [
+        ("status", ["ATIVO"]),
+        ("cargo", ["A", "B"]),
+    ]
 
+    ServidoresService().listar("ATIVO", params)
 
-@override_settings(LOCUS_API_URL="http://locus.test", LOCUS_API_KEY="chave")
-@patch("locus.servidores.services.http_client.get")
-def test_servidores_status_vacanciado_chama_locus_servidores(mock_get):
-    _mock_get_ok(mock_get)
-
-    response = Client().get(
-        "/api/v1/locus/servidores/",
-        {"status": "VACANCIADO", "search": "maria"},
-    )
-
-<<<<<<< Updated upstream
-    assert response.status_code == 200
-    args, kwargs = mock_get.call_args
-    assert args[0] == "http://locus.test/api/v1/servidores/"
-    assert kwargs["params"] == {"status": "VACANCIADO", "search": "maria"}
-=======
     _, kwargs = mock_get.call_args
     assert kwargs["params"] == {"status": "ATIVO", "cargo": ["A", "B"]}
 
@@ -195,39 +218,43 @@ def test_detalhe_corpo_vazio_e_json_invalido(mock_get):
 # ---------------------------------------------------------------------------
 # Views — validação e listagem
 # ---------------------------------------------------------------------------
->>>>>>> Stashed changes
 
 
 def test_servidores_sem_status_retorna_400():
-    response = Client().get("/api/v1/locus/servidores/", {"search": "x"})
-
+    response = _get_servidores(search="x")
     assert response.status_code == 400
     assert "status" in response.json()["detail"].lower()
 
 
 def test_servidores_status_invalido_retorna_400():
-    response = Client().get(
-        "/api/v1/locus/servidores/", {"status": "AFASTADO"}
-    )
-
+    response = _get_servidores(status="AFASTADO")
     assert response.status_code == 400
     assert "ATIVO" in response.json()["detail"]
 
 
-@override_settings(LOCUS_API_URL="http://locus.test", LOCUS_API_KEY="chave")
-@patch("locus.servidores.services.http_client.get")
-def test_servidores_erro_http_do_locus_retorna_400(mock_get):
-    mock_resp = MagicMock()
-    mock_resp.status_code = 500
-    mock_resp.content = b'{"detail":"erro"}'
-    mock_resp.text = '{"detail":"erro"}'
-    mock_get.return_value = mock_resp
+@LOCUS
+@pytest.mark.parametrize(
+    "status_servidor,extras,params_esperados",
+    [
+        (
+            "ATIVO",
+            {"search": "candidato", "page": "1"},
+            {"status": "ATIVO", "search": "candidato", "page": "1"},
+        ),
+        (
+            "VACANCIADO",
+            {"search": "maria"},
+            {"status": "VACANCIADO", "search": "maria"},
+        ),
+    ],
+    ids=["ativo", "vacanciado"],
+)
+@patch(PATCH_GET)
+def test_servidores_lista_ok(
+    mock_get, status_servidor, extras, params_esperados
+):
+    _mock_resp(mock_get)
 
-<<<<<<< Updated upstream
-    response = Client().get(
-        "/api/v1/locus/servidores/", {"status": "ATIVO"}
-    )
-=======
     response = _get_servidores(status=status_servidor, **extras)
 
     assert response.status_code == 200
@@ -393,21 +420,12 @@ def test_proxy_erros_locus_retornam_400(
             response = _get_historico()
         else:
             response = _post_historico()
->>>>>>> Stashed changes
 
     assert response.status_code == 400
+    if detail_contains:
+        assert detail_contains.lower() in response.json()["detail"].lower()
 
 
-<<<<<<< Updated upstream
-@override_settings(LOCUS_API_URL="http://locus.test", LOCUS_API_KEY="chave")
-@patch("locus.servidores.services.http_client.get")
-def test_servidores_erro_de_conexao_retorna_400(mock_get):
-    mock_get.side_effect = requests.ConnectionError("offline")
-
-    response = Client().get(
-        "/api/v1/locus/servidores/", {"status": "ATIVO"}
-    )
-=======
 @LOCUS
 @pytest.mark.parametrize(
     "method,url,patch_target,payload",
@@ -472,6 +490,6 @@ def test_view_exception_generica_retorna_400(
                 data=json.dumps(payload),
                 content_type="application/json",
             )
->>>>>>> Stashed changes
 
     assert response.status_code == 400
+    assert "inesperado" in response.json()["detail"].lower()

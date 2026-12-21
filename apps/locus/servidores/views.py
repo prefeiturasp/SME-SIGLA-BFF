@@ -2,10 +2,10 @@
 
 import logging
 
-from rest_framework import status
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from locus.servidores.exceptions import LocusServiceError
 from locus.servidores.services import STATUS_PERMITIDOS, ServidoresService
@@ -13,10 +13,6 @@ from locus.servidores.services import STATUS_PERMITIDOS, ServidoresService
 logger = logging.getLogger(__name__)
 
 
-<<<<<<< Updated upstream
-class ServidoresView(APIView):
-    """Lista servidores via LOCUS conforme status=ATIVO|VACANCIADO."""
-=======
 def _falha_integracao(acao: str, exc: Exception, mensagem: str) -> Response:
     """Registra a falha e devolve 400 com detail em string."""
     logger.exception("%s: %s", acao, exc)
@@ -28,9 +24,11 @@ def _falha_integracao(acao: str, exc: Exception, mensagem: str) -> Response:
 
 class ServidoresViewSet(viewsets.ViewSet):
     """Proxy de servidores, detalhe por RF e histórico no LOCUS."""
->>>>>>> Stashed changes
 
-    def get(self, request: Request) -> Response:
+    lookup_field = "registro_funcional"
+    lookup_value_regex = r"[^/]+"
+
+    def list(self, request: Request) -> Response:
         """Valida status e repassa a query (incluindo status) ao LOCUS."""
         logger.info(
             f"Listando servidores | method={request.method} "
@@ -40,7 +38,7 @@ class ServidoresViewSet(viewsets.ViewSet):
         status_servidor = request.query_params.get("status")
         if not status_servidor:
             return Response(
-                {"detail": "Informe o parâmetro status (ATIVO ou VACANCIADO)."},
+                {"detail": "Informe o parâmetro status (ATIVO ou VACANCIADO)."}, # noqa: E501
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if status_servidor not in STATUS_PERMITIDOS:
@@ -69,8 +67,6 @@ class ServidoresViewSet(viewsets.ViewSet):
             )
 
         return Response(dados)
-<<<<<<< Updated upstream
-=======
 
     def retrieve(
         self, request: Request, registro_funcional: str | None = None
@@ -195,4 +191,3 @@ class ServidoresViewSet(viewsets.ViewSet):
             )
 
         return Response(dados, status=status.HTTP_201_CREATED)
->>>>>>> Stashed changes

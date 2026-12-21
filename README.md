@@ -1,6 +1,6 @@
 # SME-SIGLA-BFF
 
-Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos frontends e faz **proxy** das consultas de servidores para o **LOCUS-BACKEND**, sem persistir esses dados localmente.
+Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos frontends e faz **proxy** das consultas de servidores e histórico de atualizações para o **LOCUS-BACKEND**, sem persistir esses dados localmente.
 
 ## Funcionalidades
 
@@ -15,6 +15,11 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 - `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e é repassado ao LOCUS
 - Demais **query params** (`search`, `page`, etc.) também são encaminhados
 
+### Proxy LOCUS (histórico de atualizações)
+- `GET /api/v1/locus/servidores/{rf}/historico-atualizacoes/` — lista históricos do servidor
+- `POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/` — cria histórico (responde `201`)
+- Body do POST: `motivo`, `data_documento`, `documento`
+
 ### Segurança e observabilidade
 - Autenticação JWT (SimpleJWT / `JWTStatelessUserAuthentication`)
 - Repasse do JWT ao LOCUS via `sigla_sdk` (`CorrelationIdMiddleware` + `http_client`)
@@ -27,15 +32,12 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 Frontend SIGLA
       |
       v
- SME-SIGLA-BFF  ----GET + query params---->  LOCUS-BACKEND
-      |                                         /api/v1/...
+ SME-SIGLA-BFF  ----GET/POST + query params---->  LOCUS-BACKEND
+      |                                              /api/v1/...
       +-- /health
       +-- /api/v1/locus/servidores/?status=ATIVO|VACANCIADO
-<<<<<<< Updated upstream
-=======
       +-- /api/v1/locus/servidores/{rf}/
       +-- /api/v1/locus/servidores/{rf}/historico-atualizacoes/
->>>>>>> Stashed changes
       +-- /api/schema/
       +-- /api/docs/
 ```
@@ -114,13 +116,10 @@ A API fica em `http://localhost:8001`.
 | `GET` | `/health` | — |
 | `GET` | `/api/v1/locus/servidores/?status=ATIVO` | `/api/v1/servidores/?status=ATIVO` |
 | `GET` | `/api/v1/locus/servidores/?status=VACANCIADO` | `/api/v1/servidores/?status=VACANCIADO` |
-<<<<<<< Updated upstream
-=======
 | `GET` | `/api/v1/locus/servidores/{rf}/` | `/api/v1/servidores/{rf}/` |
 | `PATCH` | `/api/v1/locus/servidores/{rf}/` | `/api/v1/servidores/{rf}/` |
 | `GET` | `/api/v1/locus/servidores/{rf}/historico-atualizacoes/` | `/api/v1/servidores/{rf}/historico-atualizacoes/` |
 | `POST` | `/api/v1/locus/servidores/{rf}/historico-atualizacoes/` | `/api/v1/servidores/{rf}/historico-atualizacoes/` |
->>>>>>> Stashed changes
 | `GET` | `/api/schema/` | — |
 | `GET` | `/api/docs/` | — |
 

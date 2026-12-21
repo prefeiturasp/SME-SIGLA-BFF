@@ -11,15 +11,11 @@ O BFF **não é a fonte da verdade** dos dados de servidores. Ele:
 - Recebe o GET do frontend na rota unificada de servidores
 - Exige o parâmetro ``status`` (``ATIVO`` ou ``VACANCIADO``)
 - Repassa a query (incluindo ``status``) ao LOCUS em ``/api/v1/servidores/``
-<<<<<<< Updated upstream
-- Em falha de integração, responde ``400`` (não persiste dados em banco local)
-=======
 - Expõe o detalhe e o PATCH de ``/api/v1/locus/servidores/{rf}/``
 - Faz proxy de GET/POST do histórico de atualizações por RF
 - Em falha de integração da listagem e do histórico, responde ``400``
   (não persiste dados em banco local)
 - No detalhe e no PATCH, repassa o status e o corpo HTTP do LOCUS
->>>>>>> Stashed changes
 
 Configuração obrigatória do LOCUS
 ---------------------------------
@@ -62,26 +58,14 @@ Assim filtros do frontend (busca, paginação, etc.) chegam intactos ao LOCUS.
 Endpoints e caminhos upstream
 -----------------------------
 
-A API pública do BFF e o path no LOCUS são únicos:
-
 .. list-table:: Mapeamento BFF → LOCUS
    :header-rows: 1
-   :widths: 45 55
+   :widths: 50 50
 
    * - Endpoint do BFF
      - Caminho no LOCUS
    * - ``GET /api/v1/locus/servidores/?status=ATIVO|VACANCIADO``
      - ``GET /api/v1/servidores/?status=ATIVO|VACANCIADO``
-<<<<<<< Updated upstream
-
-O BFF **não altera** o significado dos filtros: regras de listagem, ordenação e paginação ficam no LOCUS.
-
-Resposta ao cliente
--------------------
-
-- Em sucesso, o BFF devolve o JSON retornado pelo LOCUS (corpo vazio vira ``{}``).
-- Em erro de conexão, HTTP ≥ 400 do LOCUS ou URL não configurada → ``400`` com ``LocusServiceError``.
-=======
    * - ``GET /api/v1/locus/servidores/{rf}/``
      - ``GET /api/v1/servidores/{rf}/``
    * - ``PATCH /api/v1/locus/servidores/{rf}/``
@@ -136,7 +120,6 @@ Resposta ao cliente
   (corpo vazio ou não-dict vira ``{}``).
 - Em erro de conexão ou URL não configurada → ``400`` com ``LocusServiceError``.
 - Na listagem e no histórico, HTTP ≥ 400 do LOCUS também vira ``400``.
->>>>>>> Stashed changes
 - Timeout padrão da chamada HTTP ao LOCUS: **30 segundos**.
 
 Autenticação
