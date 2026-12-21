@@ -1,7 +1,7 @@
 Regras de negócio
 =================
 
-Esta seção descreve as **regras que o BFF aplica** ao proxyar chamadas para o LOCUS-BACKEND.
+Esta seção descreve as **regras que o BFF aplica** ao proxyar chamadas para o LOCUS-BACKEND e para os microsserviços do ALVO.
 
 Papel do BFF
 ------------
@@ -121,6 +121,28 @@ Resposta ao cliente
 - Em erro de conexão ou URL não configurada → ``400`` com ``LocusServiceError``.
 - Na listagem e no histórico, HTTP ≥ 400 do LOCUS também vira ``400``.
 - Timeout padrão da chamada HTTP ao LOCUS: **30 segundos**.
+
+Proxy ALVO (microsserviços)
+---------------------------
+
+As rotas do ALVO seguem o formato ``/api/v1/alvo/<microsserviço>/<recurso>/``.
+O ``<microsserviço>`` é o ``MS_PATH`` do serviço sem o prefixo ``ms-`` e o
+``<recurso>`` é o mesmo caminho do microsserviço.
+
+Regras da base ``AlvoService``:
+
+- Os query params são repassados ao microsserviço, com a mesma normalização
+  de valores múltiplos do LOCUS.
+- O **status HTTP e o corpo** do microsserviço são devolvidos sem alteração.
+- Falha de conexão, timeout, erro inesperado ou URL não configurada levantam a
+  exceção do microsserviço.
+- Cada microsserviço tem o seu par de variáveis ``<NOME>_API_URL`` (com o
+  ``MS_PATH``) e ``<NOME>_API_KEY`` (o ``API_KEY`` configurado no serviço).
+  O ``http_client`` do sigla-sdk acrescenta o JWT do usuário quando houver.
+- Timeout padrão da chamada HTTP: **30 segundos**.
+
+Os microsserviços do ALVO já têm o prefixo de rota, o service e as variáveis
+configurados, mas ainda não expõem rotas.
 
 Autenticação
 ------------

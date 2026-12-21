@@ -1,6 +1,6 @@
 # SME-SIGLA-BFF
 
-Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos frontends e faz **proxy** das consultas de servidores e histórico de atualizações para o **LOCUS-BACKEND**, sem persistir esses dados localmente.
+Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos frontends e faz **proxy** das consultas de servidores e histórico de atualizações para o **LOCUS-BACKEND** e dos processos de convocação para os **microsserviços do ALVO**, sem persistir esses dados localmente.
 
 ## Funcionalidades
 
@@ -20,10 +20,15 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 - `POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/` — cria histórico (responde `201`)
 - Body do POST: `motivo`, `data_documento`, `documento`
 
+### Estrutura ALVO (microsserviços)
+- Prefixo das rotas do ALVO: `/api/v1/alvo/<microsserviço>/<recurso>/`
+- Há uma pasta em `apps/alvo/` por microsserviço (processos de convocação, concursos, candidatos, importação de arquivos, escolha, agenda, usuários e relatórios), cada uma com service, exceção e `urls.py` ainda sem rotas
+- `AlvoService` é a base de proxy: lê `<NOME>_API_URL`/`<NOME>_API_KEY` do settings e repassa o status e o corpo do microsserviço
+
 ### Segurança e observabilidade
 - Autenticação JWT (SimpleJWT / `JWTStatelessUserAuthentication`)
 - Repasse do JWT ao LOCUS via `sigla_sdk` (`CorrelationIdMiddleware` + `http_client`)
-- Chamadas ao LOCUS com API key (`X-API-Key`) + JWT do usuário
+- Chamadas ao LOCUS e aos microsserviços do ALVO com API key (`X-API-Key`) + JWT do usuário
 - Elastic APM e correlation id no padrão dos demais microsserviços
 
 ## Arquitetura
@@ -38,11 +43,12 @@ Frontend SIGLA
       +-- /api/v1/locus/servidores/?status=ATIVO|VACANCIADO
       +-- /api/v1/locus/servidores/{rf}/
       +-- /api/v1/locus/servidores/{rf}/historico-atualizacoes/
+      +-- /api/v1/alvo/<microsserviço>/<recurso>/
       +-- /api/schema/
       +-- /api/docs/
 ```
 
-O BFF **não possui banco de dados próprio** para o domínio LOCUS: as views orquestram o `ServidoresService`, que usa o `http_client` do sigla-sdk para chamar o LOCUS.
+O BFF **não possui banco de dados próprio**: as views orquestram o `ServidoresService` (LOCUS) e os services do app `alvo`, que usam o `http_client` do sigla-sdk para chamar os outros serviços.
 
 ## Tecnologias
 
@@ -108,6 +114,14 @@ A API fica em `http://localhost:8001`.
 | `LOCUS_API_URL` | URL base do LOCUS-BACKEND |
 | `LOCUS_API_KEY` | API key para autenticar no LOCUS |
 | `API_KEY_HEADER` | Nome do header da API key (padrão: `X-API-Key`) |
+| `PROCESSOS_CONVOCACAO_API_URL` / `_API_KEY` | URL base (com o `MS_PATH`) e API key do MS-ProcessosConvocacao |
+| `CONCURSOS_API_URL` / `_API_KEY` | MS-ProcessosConcursos |
+| `CANDIDATOS_API_URL` / `_API_KEY` | MS-Candidatos |
+| `IMPORTACAO_ARQUIVOS_API_URL` / `_API_KEY` | MS-ImportaArquivos |
+| `ESCOLHAS_API_URL` / `_API_KEY` | MS-Escolha |
+| `AGENDA_API_URL` / `_API_KEY` | MS-Agenda |
+| `ADMIN_USUARIOS_API_URL` / `_API_KEY` | MS-AdminUsuarios |
+| `RELATORIOS_API_URL` / `_API_KEY` | MS-Relatorios |
 
 ## Endpoints
 
@@ -143,8 +157,13 @@ Abra `docs/_build/html/index.html` após `make docs`.
 SME-SIGLA-BFF/
 ├── apps/
 │   ├── core/                 # healthcheck e utilitários (ex.: mascarar_headers)
-│   └── locus/                # proxy para o LOCUS-BACKEND
-│       └── servidores/       # service/views com http_client do sigla-sdk
+│   ├── locus/                # proxy para o LOCUS-BACKEND
+│   │   └── servidores/       # service/views com http_client do sigla-sdk
+│   └── alvo/                 # proxy para os microsserviços do ALVO
+│       ├── services.py       # AlvoService: base de proxy
+│       └── processos_convocacao/, processos_concursos/, candidatos/,
+│           importa_arquivos/, escolha/, agenda/, admin_usuarios/,
+│           relatorios/  # estrutura inicial
 ├── config/                   # settings, urls, wsgi
 ├── docs/                     # documentação Sphinx
 ├── requirements/             # base / local / production

@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     # Local
     "core",
     "locus",
+    "alvo",
 ]
 
 MIDDLEWARE = [
@@ -122,6 +123,11 @@ LOGGING = {
             "level": "DEBUG",
             "propagate": False,
         },
+        "alvo": {
+            "handlers": ["console", "elasticapm"],
+            "level": "DEBUG",
+            "propagate": False,
+        },
         "core": {
             "handlers": ["console", "elasticapm"],
             "level": "DEBUG",
@@ -184,9 +190,9 @@ ELASTIC_APM = {
 }
 
 DESCRICAO_API = """
-API do **BFF** da SIGLA (SME-SP). Expõe as consultas de servidores
-consumidas pelos frontends e faz proxy para o LOCUS-BACKEND, sem
-persistir esses dados localmente.
+API do **BFF** da SIGLA (SME-SP). Expõe as consultas consumidas pelos
+frontends e faz proxy para o LOCUS-BACKEND e para os microsserviços do
+ALVO, sem persistir esses dados localmente.
 
 ## Autenticação
 
@@ -195,8 +201,8 @@ Envie o token **JWT** emitido pelo microsserviço de usuários no header
 credencial, mas uma credencial **inválida** é recusada.
 
 Quando o JWT estiver presente, o `CorrelationIdMiddleware` do sigla-sdk
-guarda o token e o `http_client` o repassa ao LOCUS-BACKEND, junto com a
-`X-API-Key` de serviço.
+guarda o token e o `http_client` o repassa ao LOCUS-BACKEND e aos
+microsserviços do ALVO, junto com a `X-API-Key` de serviço de cada um.
 
 ## Endpoints
 
@@ -274,3 +280,29 @@ SIMPLE_JWT = {
 LOCUS_API_URL = os.environ.get("LOCUS_API_URL", "").rstrip("/")
 LOCUS_API_KEY = os.environ.get("LOCUS_API_KEY", "")
 API_KEY_HEADER = os.environ.get("API_KEY_HEADER", "X-API-Key")
+
+# ALVO (microsserviços). As URLs incluem o MS_PATH de cada serviço.
+PROCESSOS_CONVOCACAO_API_URL = os.environ.get(
+    "PROCESSOS_CONVOCACAO_API_URL", ""
+).rstrip("/")
+PROCESSOS_CONVOCACAO_API_KEY = os.environ.get(
+    "PROCESSOS_CONVOCACAO_API_KEY", ""
+)
+CONCURSOS_API_URL = os.environ.get("CONCURSOS_API_URL", "").rstrip("/")
+CONCURSOS_API_KEY = os.environ.get("CONCURSOS_API_KEY", "")
+CANDIDATOS_API_URL = os.environ.get("CANDIDATOS_API_URL", "").rstrip("/")
+CANDIDATOS_API_KEY = os.environ.get("CANDIDATOS_API_KEY", "")
+IMPORTACAO_ARQUIVOS_API_URL = os.environ.get(
+    "IMPORTACAO_ARQUIVOS_API_URL", ""
+).rstrip("/")
+IMPORTACAO_ARQUIVOS_API_KEY = os.environ.get("IMPORTACAO_ARQUIVOS_API_KEY", "")
+ESCOLHAS_API_URL = os.environ.get("ESCOLHAS_API_URL", "").rstrip("/")
+ESCOLHAS_API_KEY = os.environ.get("ESCOLHAS_API_KEY", "")
+AGENDA_API_URL = os.environ.get("AGENDA_API_URL", "").rstrip("/")
+AGENDA_API_KEY = os.environ.get("AGENDA_API_KEY", "")
+ADMIN_USUARIOS_API_URL = os.environ.get("ADMIN_USUARIOS_API_URL", "").rstrip(
+    "/"
+)
+ADMIN_USUARIOS_API_KEY = os.environ.get("ADMIN_USUARIOS_API_KEY", "")
+RELATORIOS_API_URL = os.environ.get("RELATORIOS_API_URL", "").rstrip("/")
+RELATORIOS_API_KEY = os.environ.get("RELATORIOS_API_KEY", "")

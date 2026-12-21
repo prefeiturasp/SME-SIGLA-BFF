@@ -4,7 +4,7 @@ Visão geral
 O que é este módulo?
 --------------------
 
-O **SME-SIGLA-BFF** (Backend for Frontend) é a camada intermediária que os frontends da SIGLA usam para consultar dados de **servidores** mantidos no **LOCUS-BACKEND**.
+O **SME-SIGLA-BFF** (Backend for Frontend) é a camada intermediária que os frontends da SIGLA usam para consultar dados de **servidores** mantidos no **LOCUS-BACKEND** e dados de **processos de convocação** mantidos nos **microsserviços do ALVO**.
 
 Em termos simples: o frontend não fala direto com o LOCUS. Ele chama o BFF; o BFF autentica a chamada ao LOCUS com API key (e repassa o JWT do usuário quando houver), **repassa os filtros** (query params) e devolve a resposta — sem guardar esses dados em banco próprio.
 
@@ -35,6 +35,8 @@ Este módulo **não trabalha sozinho**. Ele se integra com outros sistemas:
      - Consome os endpoints de servidores e histórico de atualizações
    * - **LOCUS-BACKEND**
      - Fonte da verdade dos dados de servidores e históricos
+   * - **Microsserviços do ALVO**
+     - Fonte da verdade dos processos de convocação, concursos, candidatos, escolhas, agenda e relatórios
    * - **Demais microsserviços SIGLA**
      - Compartilham o mesmo padrão de JWT (``JWT_SIGNING_KEY``) e do ``sigla-sdk``
 
