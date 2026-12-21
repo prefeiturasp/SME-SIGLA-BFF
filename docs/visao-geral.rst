@@ -16,6 +16,7 @@ O sistema permite que a equipe e os frontends da SIGLA:
 - **Consultem servidores ativos ou vacanciados** no LOCUS por uma rota unificada
 - **Abram e atualizem o cadastro** de um servidor pelo registro funcional
 - **Consultem e registrem o histórico de atualizações** de um servidor pelo RF
+- **Listem processos de convocação e os filtros da listagem** no MS-ProcessosConvocacao
 - **Reusem a autenticação JWT** já adotada nos demais microsserviços
 - **Mantenham a API key do LOCUS** apenas no backend (não no navegador)
 - **Verifiquem a saúde do serviço** via ``/health``

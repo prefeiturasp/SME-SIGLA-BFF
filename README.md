@@ -20,10 +20,13 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 - `POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/` — cria histórico (responde `201`)
 - Body do POST: `motivo`, `data_documento`, `documento`
 
-### Estrutura ALVO (microsserviços)
-- Prefixo das rotas do ALVO: `/api/v1/alvo/<microsserviço>/<recurso>/`
-- Há uma pasta em `apps/alvo/` por microsserviço (processos de convocação, concursos, candidatos, importação de arquivos, escolha, agenda, usuários e relatórios), cada uma com service, exceção e `urls.py` ainda sem rotas
-- `AlvoService` é a base de proxy: lê `<NOME>_API_URL`/`<NOME>_API_KEY` do settings e repassa o status e o corpo do microsserviço
+### Proxy ALVO (processos de convocação)
+- `GET /api/v1/alvo/processos-convocacao/processos-convocacao/` — lista processos de convocação no MS-ProcessosConvocacao
+- `GET /api/v1/alvo/processos-convocacao/processos-convocacao/filtros/` — filtros da listagem (concursos, cargos e tipos de escolha)
+- Formato das rotas do ALVO: `/api/v1/alvo/<microsserviço>/<recurso>/`
+- **Todos** os query params (`page`, `page_size`, `status`, `concurso_uuid`, `cargo_uuid`, `data_convocacao_inicio`, `data_convocacao_fim`, `search`, `ordering`, `formato`) são encaminhados
+- O status HTTP e o corpo do microsserviço são repassados, inclusive em erro; falha de conexão ou URL não configurada responde `400`
+- Os demais microsserviços do ALVO (concursos, candidatos, importação de arquivos, escolha, agenda, usuários e relatórios) já têm pasta, service e variáveis configurados, ainda sem rotas
 
 ### Segurança e observabilidade
 - Autenticação JWT (SimpleJWT / `JWTStatelessUserAuthentication`)
@@ -43,7 +46,7 @@ Frontend SIGLA
       +-- /api/v1/locus/servidores/?status=ATIVO|VACANCIADO
       +-- /api/v1/locus/servidores/{rf}/
       +-- /api/v1/locus/servidores/{rf}/historico-atualizacoes/
-      +-- /api/v1/alvo/<microsserviço>/<recurso>/
+      +-- /api/v1/alvo/processos-convocacao/processos-convocacao/[filtros/]
       +-- /api/schema/
       +-- /api/docs/
 ```
@@ -134,10 +137,12 @@ A API fica em `http://localhost:8001`.
 | `PATCH` | `/api/v1/locus/servidores/{rf}/` | `/api/v1/servidores/{rf}/` |
 | `GET` | `/api/v1/locus/servidores/{rf}/historico-atualizacoes/` | `/api/v1/servidores/{rf}/historico-atualizacoes/` |
 | `POST` | `/api/v1/locus/servidores/{rf}/historico-atualizacoes/` | `/api/v1/servidores/{rf}/historico-atualizacoes/` |
+| `GET` | `/api/v1/alvo/processos-convocacao/processos-convocacao/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/` |
+| `GET` | `/api/v1/alvo/processos-convocacao/processos-convocacao/filtros/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/filtros/` |
 | `GET` | `/api/schema/` | — |
 | `GET` | `/api/docs/` | — |
 
-Na listagem, se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP ≥ 400), o BFF responde `400`. No detalhe e no PATCH, falha de conexão ou URL ausente também responde `400`; status HTTP do LOCUS (incluindo `404`, `400` de validação e `409`) é repassado com o corpo original.
+Na listagem, se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP ≥ 400), o BFF responde `400`. No detalhe e no PATCH, falha de conexão ou URL ausente também responde `400`; status HTTP do LOCUS (incluindo `404`, `400` de validação e `409`) é repassado com o corpo original. Nas rotas do ALVO, o status e o corpo do microsserviço são sempre repassados; só falha de conexão, erro inesperado ou URL ausente respondem `400`.
 
 ## Testes, lint e documentação
 
@@ -161,9 +166,9 @@ SME-SIGLA-BFF/
 │   │   └── servidores/       # service/views com http_client do sigla-sdk
 │   └── alvo/                 # proxy para os microsserviços do ALVO
 │       ├── services.py       # AlvoService: base de proxy
-│       └── processos_convocacao/, processos_concursos/, candidatos/,
-│           importa_arquivos/, escolha/, agenda/, admin_usuarios/,
-│           relatorios/  # estrutura inicial
+│       ├── processos_convocacao/   # listagem e filtros (implementado)
+│       └── processos_concursos/, candidatos/, importa_arquivos/,
+│           escolha/, agenda/, admin_usuarios/, relatorios/  # estrutura inicial
 ├── config/                   # settings, urls, wsgi
 ├── docs/                     # documentação Sphinx
 ├── requirements/             # base / local / production

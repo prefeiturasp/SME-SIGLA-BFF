@@ -1,5 +1,14 @@
 """URLs de processos de convocação do app alvo."""
 
-from django.urls import URLPattern
+from rest_framework.routers import DefaultRouter
 
-urlpatterns: list[URLPattern] = []
+from .views import ProcessosConvocacaoViewSet
+
+router = DefaultRouter()
+router.register(
+    "processos-convocacao",
+    ProcessosConvocacaoViewSet,
+    basename="processos-convocacao",
+)
+
+urlpatterns = router.urls

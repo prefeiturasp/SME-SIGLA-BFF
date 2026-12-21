@@ -7,6 +7,7 @@ from alvo import urls as alvo_urls
 from alvo.exceptions import AlvoServiceError
 from django.conf import settings
 from django.test import override_settings
+from django.urls import reverse
 
 MICROSSERVICOS = [
     (
@@ -129,3 +130,9 @@ def test_urls_do_alvo_montam_um_prefixo_por_microsservico():
         f"alvo/{prefixo}/": f"alvo.{pasta}.urls"
         for pasta, prefixo, *_ in MICROSSERVICOS
     }
+
+
+def test_rotas_do_alvo_ficam_sob_api_v1():
+    assert reverse("processos-convocacao-list") == (
+        "/api/v1/alvo/processos-convocacao/processos-convocacao/"
+    )
