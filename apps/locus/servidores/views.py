@@ -13,15 +13,6 @@ from locus.servidores.services import STATUS_PERMITIDOS, ServidoresService
 logger = logging.getLogger(__name__)
 
 
-def _falha_integracao(acao: str, exc: Exception, mensagem: str) -> Response:
-    """Registra a falha e devolve 400 com detail em string."""
-    logger.exception("%s: %s", acao, exc)
-    return Response(
-        {"detail": mensagem},
-        status=status.HTTP_400_BAD_REQUEST,
-    )
-
-
 class ServidoresViewSet(viewsets.ViewSet):
     """Proxy de servidores, detalhe por RF e histórico no LOCUS."""
 
@@ -82,16 +73,19 @@ class ServidoresViewSet(viewsets.ViewSet):
                 registro_funcional or ""
             )
         except LocusServiceError as exc:
-            return _falha_integracao(
-                "Erro ao consultar servidor no LOCUS",
-                exc,
-                "Erro ao consultar servidor no LOCUS",
+            logger.exception("Erro ao consultar servidor no LOCUS: %s", exc)
+            return Response(
+                {"detail": "Erro ao consultar servidor no LOCUS"},
+                status=status.HTTP_400_BAD_REQUEST,
             )
         except Exception as exc:
-            return _falha_integracao(
-                "Erro inesperado ao consultar servidor no LOCUS",
+            logger.exception(
+                "Erro inesperado ao consultar servidor no LOCUS: %s",
                 exc,
-                "Erro inesperado ao consultar servidor.",
+            )
+            return Response(
+                {"detail": "Erro inesperado ao consultar servidor."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
         return Response(dados, status=status_code)
 
@@ -109,16 +103,19 @@ class ServidoresViewSet(viewsets.ViewSet):
                 registro_funcional or "", request.data
             )
         except LocusServiceError as exc:
-            return _falha_integracao(
-                "Erro ao atualizar servidor no LOCUS",
-                exc,
-                "Erro ao atualizar servidor no LOCUS",
+            logger.exception("Erro ao atualizar servidor no LOCUS: %s", exc)
+            return Response(
+                {"detail": "Erro ao atualizar servidor no LOCUS"},
+                status=status.HTTP_400_BAD_REQUEST,
             )
         except Exception as exc:
-            return _falha_integracao(
-                "Erro inesperado ao atualizar servidor no LOCUS",
+            logger.exception(
+                "Erro inesperado ao atualizar servidor no LOCUS: %s",
                 exc,
-                "Erro inesperado ao atualizar servidor.",
+            )
+            return Response(
+                {"detail": "Erro inesperado ao atualizar servidor."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
         return Response(dados, status=status_code)
 
