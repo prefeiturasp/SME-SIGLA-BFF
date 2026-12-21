@@ -1,0 +1,177 @@
+"""Testes da base de proxy para os microsserviços do ALVO."""
+
+import json
+from typing import Any
+from unittest.mock import MagicMock, patch
+
+import pytest
+import requests
+from alvo.exceptions import AlvoServiceError
+from alvo.services import AlvoService
+from django.test import override_settings
+
+PATH_RECURSO = "/api/v1/recurso/"
+URL_RECURSO = f"http://ms.test{PATH_RECURSO}"
+PATCH_GET = "alvo.services.http_client.get"
+
+COM_MS = override_settings(
+    TESTE_API_URL="http://ms.test", TESTE_API_KEY="chave"
+)
+SEM_MS = override_settings(TESTE_API_URL="", TESTE_API_KEY="")
+
+
+class ServicoTesteError(AlvoServiceError):
+    pass
+
+
+class ServicoTeste(AlvoService):
+    NOME_SERVICO = "MS-Teste"
+    CONFIG_URL = "TESTE_API_URL"
+    CONFIG_API_KEY = "TESTE_API_KEY"
+    erro = ServicoTesteError
+
+    def buscar(self, params: Any = None) -> tuple[int, Any]:
+        return self._repassar(
+            "get", PATH_RECURSO, params=params, contexto="Buscando recurso"
+        )
+
+
+def _mock_resp(mock_http, *, status_code=200, corpo=None, content=None):
+    mock_resp = MagicMock()
+    mock_resp.status_code = status_code
+    if corpo is None:
+        corpo = {"results": []}
+    if content is None:
+        content = json.dumps(corpo).encode()
+    mock_resp.content = content
+    mock_resp.json.return_value = corpo
+    mock_resp.text = (
+        content.decode() if isinstance(content, bytes) else str(content)
+    )
+    mock_http.return_value = mock_resp
+    return mock_resp
+
+
+@SEM_MS
+def test_sem_url_levanta_erro_do_servico_com_nome_do_setting():
+    with pytest.raises(
+        ServicoTesteError, match="TESTE_API_URL não configurado"
+    ):
+        ServicoTeste().buscar()
+
+
+@COM_MS
+@pytest.mark.parametrize(
+    "excecao,mensagem",
+    [
+        (requests.ConnectionError("offline"), "Falha ao conectar no MS-Teste"),
+        (requests.Timeout("timeout"), "Falha ao conectar no MS-Teste"),
+        (RuntimeError("boom"), "Erro inesperado ao chamar o MS-Teste"),
+    ],
+    ids=["conexao", "timeout", "runtime"],
+)
+@patch(PATCH_GET)
+def test_falha_na_chamada_levanta_erro_do_servico(mock_get, excecao, mensagem):
+    mock_get.side_effect = excecao
+
+    with pytest.raises(ServicoTesteError, match=mensagem):
+        ServicoTeste().buscar()
+
+
+@COM_MS
+@pytest.mark.parametrize(
+    "status_code,corpo",
+    [
+        (200, {"count": 1, "results": [{"uuid": "abc"}]}),
+        (200, [{"value": "abc", "label": "Processo"}]),
+        (400, {"status": ["Faça uma escolha válida."]}),
+        (403, {"detail": "Credenciais não fornecidas."}),
+        (404, {"detail": "Página inválida."}),
+        (500, {"detail": "Erro interno."}),
+    ],
+    ids=[
+        "ok_objeto",
+        "ok_lista",
+        "validacao",
+        "proibido",
+        "nao_encontrado",
+        "erro",
+    ],
+)
+@patch(PATCH_GET)
+def test_repassa_status_e_corpo_do_ms(mock_get, status_code, corpo):
+    _mock_resp(mock_get, status_code=status_code, corpo=corpo)
+
+    assert ServicoTeste().buscar() == (status_code, corpo)
+
+
+@COM_MS
+@patch(PATCH_GET)
+def test_corpo_vazio_vira_dict_vazio(mock_get):
+    _mock_resp(mock_get, status_code=204, corpo={}, content=b"")
+
+    assert ServicoTeste().buscar() == (204, {})
+
+
+@COM_MS
+@patch(PATCH_GET)
+def test_corpo_que_nao_e_json_vira_detail(mock_get):
+    mock_resp = _mock_resp(mock_get, status_code=502, content=b"Bad Gateway")
+    mock_resp.json.side_effect = ValueError("invalid")
+
+    assert ServicoTeste().buscar() == (502, {"detail": "Bad Gateway"})
+
+
+@COM_MS
+@patch(PATCH_GET)
+def test_chama_url_do_ms_com_api_key_do_setting(mock_get):
+    _mock_resp(mock_get)
+
+    ServicoTeste().buscar()
+
+    args, kwargs = mock_get.call_args
+    assert args[0] == URL_RECURSO
+    assert kwargs["headers"] == {
+        "Accept": "application/json",
+        "X-API-Key": "chave",
+    }
+    assert kwargs["timeout"] == 30
+    assert "params" not in kwargs
+
+
+@override_settings(TESTE_API_URL="http://ms.test/", TESTE_API_KEY="chave")
+@patch(PATCH_GET)
+def test_remove_barra_final_da_url_base(mock_get):
+    _mock_resp(mock_get)
+
+    ServicoTeste().buscar()
+
+    args, _ = mock_get.call_args
+    assert args[0] == URL_RECURSO
+
+
+@COM_MS
+@patch(PATCH_GET)
+def test_normaliza_params_com_varios_valores(mock_get):
+    _mock_resp(mock_get)
+    params = MagicMock()
+    params.lists.return_value = [
+        ("page", ["1"]),
+        ("cargo_uuid", ["a", "b"]),
+    ]
+
+    ServicoTeste().buscar(params)
+
+    _, kwargs = mock_get.call_args
+    assert kwargs["params"] == {"page": "1", "cargo_uuid": ["a", "b"]}
+
+
+@COM_MS
+@patch(PATCH_GET)
+def test_repassa_params_de_dict_simples(mock_get):
+    _mock_resp(mock_get)
+
+    ServicoTeste().buscar({"page": "2", "page_size": "10"})
+
+    _, kwargs = mock_get.call_args
+    assert kwargs["params"] == {"page": "2", "page_size": "10"}

@@ -21,7 +21,7 @@ Visão da árvore principal
 Pasta ``apps/``
 ---------------
 
-É onde ficam os **módulos de negócio**. Cada subpasta é um app Django com responsabilidade bem definida. O ``settings`` adiciona ``apps/`` ao ``sys.path``, então os pacotes são importados como ``core`` e ``locus`` (não ``apps.core``).
+É onde ficam os **módulos de negócio**. Cada subpasta é um app Django com responsabilidade bem definida. O ``settings`` adiciona ``apps/`` ao ``sys.path``, então os pacotes são importados como ``core``, ``locus`` e ``alvo`` (não ``apps.core``).
 
 ``apps/core/``
 ~~~~~~~~~~~~~~
@@ -99,6 +99,83 @@ e do histórico de atualizações para o LOCUS-BACKEND.
 - Histórico: ``GET|POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/`` →
   LOCUS ``/api/v1/servidores/{rf}/historico-atualizacoes/``.
 
+``apps/alvo/``
+~~~~~~~~~~~~~~
+
+**O que faz:** Faz proxy das rotas do frontend ALVO para os microsserviços
+do ALVO. Há uma subpasta por microsserviço, montada em
+``/api/v1/alvo/<microsserviço>/``.
+
+**Para que serve:**
+
+- Repassar os query params e devolver o status e o corpo do microsserviço
+- Autenticar em cada microsserviço com a sua API key e o JWT do usuário
+  (via ``http_client`` do sigla-sdk)
+
+**Principais partes internas:**
+
+.. list-table:: Módulos do app alvo
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Subpasta / arquivo
+     - Função
+   * - ``urls.py``
+     - Monta um prefixo ``alvo/<microsserviço>/`` por microsserviço
+   * - ``services.py``
+     - ``AlvoService``: base que lê ``<NOME>_API_URL``/``<NOME>_API_KEY``
+       do settings e repassa a chamada (``_repassar``)
+   * - ``exceptions.py``
+     - ``AlvoServiceError`` (base das exceções de cada microsserviço)
+   * - ``<microsserviço>/``
+     - ``exceptions.py``, ``services.py``, ``urls.py`` e ``views.py``
+   * - ``tests/``
+     - Testes da base e da estrutura
+
+.. list-table:: Microsserviços do ALVO
+   :header-rows: 1
+   :widths: 22 22 28 28
+
+   * - Microsserviço
+     - Pasta
+     - Prefixo no BFF
+     - Variáveis
+   * - MS-ProcessosConvocacao
+     - ``processos_convocacao``
+     - ``alvo/processos-convocacao/``
+     - ``PROCESSOS_CONVOCACAO_API_URL``/``_API_KEY``
+   * - MS-ProcessosConcursos
+     - ``processos_concursos``
+     - ``alvo/processos-concursos/``
+     - ``CONCURSOS_API_URL``/``_API_KEY``
+   * - MS-Candidatos
+     - ``candidatos``
+     - ``alvo/candidatos/``
+     - ``CANDIDATOS_API_URL``/``_API_KEY``
+   * - MS-ImportaArquivos
+     - ``importa_arquivos``
+     - ``alvo/importa-arquivos/``
+     - ``IMPORTACAO_ARQUIVOS_API_URL``/``_API_KEY``
+   * - MS-Escolha
+     - ``escolha``
+     - ``alvo/escolha/``
+     - ``ESCOLHAS_API_URL``/``_API_KEY``
+   * - MS-Agenda
+     - ``agenda``
+     - ``alvo/agenda/``
+     - ``AGENDA_API_URL``/``_API_KEY``
+   * - MS-AdminUsuarios
+     - ``admin_usuarios``
+     - ``alvo/admin-usuarios/``
+     - ``ADMIN_USUARIOS_API_URL``/``_API_KEY``
+   * - MS-Relatorios
+     - ``relatorios``
+     - ``alvo/relatorios/``
+     - ``RELATORIOS_API_URL``/``_API_KEY``
+
+Por enquanto nenhuma pasta expõe rotas: o ``urls.py`` está vazio e o
+service já está configurado.
+
 Pasta ``config/``
 -----------------
 
@@ -113,11 +190,11 @@ Pasta ``config/``
    * - Arquivo
      - Função
    * - ``settings.py``
-     - Apps, CORS, JWT, LOCUS, Elastic APM, logging JSON (sigla-sdk)
+     - Apps, CORS, JWT, LOCUS, microsserviços do ALVO, Elastic APM, logging JSON (sigla-sdk)
    * - ``settings_test.py``
      - Configuração usada pelos testes automatizados
    * - ``urls.py``
-     - Inclui rotas de ``core`` e ``locus``; fora de ``local``, prefixa com ``MS_PATH`` (padrão ``/sme-sigla-bff``)
+     - Inclui rotas de ``core``, ``locus`` e ``alvo``; fora de ``local``, prefixa com ``MS_PATH`` (padrão ``/sme-sigla-bff``)
    * - ``wsgi.py``
      - Ponto de entrada para servidores de produção (Gunicorn)
 
