@@ -113,3 +113,84 @@ class ServidoresService:
             f"timeout_seconds={self.timeout_seconds}"
         )
         return dados
+
+    def buscar_por_rf(self, registro_funcional: str) -> tuple[int, Any]:
+        """GET do detalhe do servidor no LOCUS pelo RF."""
+        return self._chamar_detalhe("get", registro_funcional)
+
+    def atualizar_por_rf(
+        self, registro_funcional: str, dados: Any
+    ) -> tuple[int, Any]:
+        """PATCH parcial do servidor no LOCUS pelo RF."""
+        return self._chamar_detalhe("patch", registro_funcional, json=dados)
+
+    def _url_detalhe(self, registro_funcional: str) -> str:
+        """Monta /api/v1/servidores/{rf}/ no LOCUS."""
+        rf = registro_funcional.strip("/")
+        return f"{self.base_url}{self.PATH_SERVIDORES}{rf}/"
+
+    def _chamar_detalhe(
+        self, metodo: str, registro_funcional: str, **kwargs: Any
+    ) -> tuple[int, Any]:
+        """Chama o detalhe no LOCUS e devolve status e corpo."""
+        if not self.base_url:
+            logger.warning(
+                "LOCUS_API_URL não configurado | "
+                f"headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError("LOCUS_API_URL não configurado")
+
+        url = self._url_detalhe(registro_funcional)
+        logger.info(
+            "Consultando detalhe no LOCUS-BACKEND | "
+            f"method={metodo.upper()} url={url} "
+            f"headers={mascarar_headers(self.headers)} "
+            f"timeout_seconds={self.timeout_seconds}"
+        )
+        try:
+            resposta = getattr(http_client, metodo)(
+                url,
+                headers=self.headers,
+                timeout=self.timeout_seconds,
+                **kwargs,
+            )
+        except requests.RequestException as exc:
+            logger.exception(
+                "Erro de conexão com o LOCUS-BACKEND | "
+                f"erro={exc} headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError(
+                f"Falha ao conectar no LOCUS-BACKEND: {exc}"
+            ) from exc
+        except Exception as exc:
+            logger.exception(
+                "Erro inesperado ao chamar o LOCUS-BACKEND | "
+                f"erro={exc} headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}"
+            )
+            raise LocusServiceError(
+                f"Erro inesperado ao chamar o LOCUS-BACKEND: {exc}"
+            ) from exc
+
+        dados = _corpo_json(resposta)
+        logger.info(
+            "Resposta de detalhe do LOCUS-BACKEND | "
+            f"method={metodo.upper()} url={url} "
+            f"status_code={resposta.status_code} "
+            f"data={str(dados)[:200]} "
+            f"headers={mascarar_headers(self.headers)} "
+            f"timeout_seconds={self.timeout_seconds}"
+        )
+        return resposta.status_code, dados
+
+
+def _corpo_json(resposta: requests.Response) -> Any:
+    """Lê o JSON da resposta; corpo vazio vira {}."""
+    if not resposta.content:
+        return {}
+    try:
+        return resposta.json()
+    except ValueError:
+        return {"detail": resposta.text}

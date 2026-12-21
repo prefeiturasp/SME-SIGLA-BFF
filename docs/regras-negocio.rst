@@ -11,7 +11,15 @@ O BFF **não é a fonte da verdade** dos dados de servidores. Ele:
 - Recebe o GET do frontend na rota unificada de servidores
 - Exige o parâmetro ``status`` (``ATIVO`` ou ``VACANCIADO``)
 - Repassa a query (incluindo ``status``) ao LOCUS em ``/api/v1/servidores/``
+<<<<<<< Updated upstream
 - Em falha de integração, responde ``400`` (não persiste dados em banco local)
+=======
+- Expõe o detalhe e o PATCH de ``/api/v1/locus/servidores/{rf}/``
+- Faz proxy de GET/POST do histórico de atualizações por RF
+- Em falha de integração da listagem e do histórico, responde ``400``
+  (não persiste dados em banco local)
+- No detalhe e no PATCH, repassa o status e o corpo HTTP do LOCUS
+>>>>>>> Stashed changes
 
 Configuração obrigatória do LOCUS
 ---------------------------------
@@ -22,10 +30,12 @@ Para os endpoints de proxy funcionarem:
 2. ``LOCUS_API_KEY`` deve conter a chave aceita pelo LOCUS.
 3. ``API_KEY_HEADER`` define o nome do header (padrão: ``X-API-Key``).
 
-Se ``LOCUS_API_URL`` estiver vazio ou a chamada ao LOCUS falhar, o service levanta ``LocusServiceError`` e a view responde:
+Se ``LOCUS_API_URL`` estiver vazio ou a conexão com o LOCUS falhar, o service levanta ``LocusServiceError`` e a view responde:
 
 - Status: ``400 Bad Request``
 - Corpo: ``{"detail": "..."}`` com a mensagem do erro
+
+Na listagem, HTTP ≥ 400 do LOCUS também vira ``400``. No detalhe e no PATCH, o BFF devolve o mesmo status e o mesmo JSON do LOCUS.
 
 Parâmetro ``status``
 --------------------
@@ -62,6 +72,7 @@ A API pública do BFF e o path no LOCUS são únicos:
      - Caminho no LOCUS
    * - ``GET /api/v1/locus/servidores/?status=ATIVO|VACANCIADO``
      - ``GET /api/v1/servidores/?status=ATIVO|VACANCIADO``
+<<<<<<< Updated upstream
 
 O BFF **não altera** o significado dos filtros: regras de listagem, ordenação e paginação ficam no LOCUS.
 
@@ -70,6 +81,62 @@ Resposta ao cliente
 
 - Em sucesso, o BFF devolve o JSON retornado pelo LOCUS (corpo vazio vira ``{}``).
 - Em erro de conexão, HTTP ≥ 400 do LOCUS ou URL não configurada → ``400`` com ``LocusServiceError``.
+=======
+   * - ``GET /api/v1/locus/servidores/{rf}/``
+     - ``GET /api/v1/servidores/{rf}/``
+   * - ``PATCH /api/v1/locus/servidores/{rf}/``
+     - ``PATCH /api/v1/servidores/{rf}/``
+   * - ``GET /api/v1/locus/servidores/{rf}/historico-atualizacoes/``
+     - ``GET /api/v1/servidores/{rf}/historico-atualizacoes/``
+   * - ``POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/``
+     - ``POST /api/v1/servidores/{rf}/historico-atualizacoes/``
+
+O BFF **não altera** o significado dos filtros: regras de listagem, ordenação e paginação ficam no LOCUS.
+
+Detalhe e PATCH
+---------------
+
+``GET`` e ``PATCH`` em ``/api/v1/locus/servidores/{rf}/`` identificam o servidor pelo registro funcional e chamam o mesmo RF no LOCUS.
+
+- O corpo do PATCH é encaminhado sem transformação.
+- Em sucesso, o JSON do LOCUS é devolvido ao frontend.
+- Status do LOCUS como ``404``, ``400`` de validação por campo e ``409`` são repassados.
+
+Histórico de atualizações
+-------------------------
+
+Rotas aninhadas ao ``registro_funcional`` (RF) do servidor:
+
+- ``GET`` — lista os históricos do servidor no LOCUS (método
+  ``listar_historico_atualizacoes``).
+- ``POST`` — cria um histórico; o body é repassado ao LOCUS (método
+  ``criar_historico_atualizacao``). Em sucesso a view responde ``201``.
+
+Exemplo de body do POST:
+
+.. code-block:: json
+
+   {
+     "motivo": "Atualização de lotação",
+     "data_documento": "2026-03-10",
+     "documento": "Ofício nº 123/2026 — transferência de UE"
+   }
+
+O RF vem da URL; o body **não** precisa enviar o servidor. Validação de
+campos e regras de domínio ficam no LOCUS.
+
+Resposta ao cliente
+-------------------
+
+- Em sucesso na listagem de servidores, o BFF devolve o JSON do LOCUS
+  (corpo vazio vira ``{}``; resposta não-dict também vira ``{}``).
+- Em sucesso no detalhe e no PATCH, devolve o JSON e o status do LOCUS.
+- Em sucesso no GET de histórico, devolve a lista (corpo vazio vira ``[]``).
+- Em sucesso no POST de histórico, devolve o objeto criado com ``201``
+  (corpo vazio ou não-dict vira ``{}``).
+- Em erro de conexão ou URL não configurada → ``400`` com ``LocusServiceError``.
+- Na listagem e no histórico, HTTP ≥ 400 do LOCUS também vira ``400``.
+>>>>>>> Stashed changes
 - Timeout padrão da chamada HTTP ao LOCUS: **30 segundos**.
 
 Autenticação

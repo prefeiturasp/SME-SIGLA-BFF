@@ -60,7 +60,13 @@ Pasta ``apps/``
 **Para que serve:**
 
 - Expor a rota unificada ``/api/v1/locus/servidores/?status=ATIVO|VACANCIADO``
+<<<<<<< Updated upstream
 - Traduzir ``status`` para o path correspondente no LOCUS
+=======
+- Expor o detalhe e o PATCH ``/api/v1/locus/servidores/{rf}/``
+- Expor ``GET``/``POST`` em ``/api/v1/locus/servidores/{rf}/historico-atualizacoes/``
+- Repassar ``status`` e demais query params ao LOCUS
+>>>>>>> Stashed changes
 - Autenticar no LOCUS com API key e JWT do usuário (via ``http_client`` do sigla-sdk)
 
 **Principais partes internas:**
@@ -73,12 +79,37 @@ Pasta ``apps/``
      - Função
    * - ``urls.py``
      - Agrega rotas de servidores
+<<<<<<< Updated upstream
    * - ``servidores/``
      - Views, services, exceptions e urls
+=======
+   * - ``servidores/urls.py``
+     - Rotas de listagem, detalhe por RF e histórico de atualizações
+   * - ``servidores/views.py``
+     - ``ServidoresViewSet`` (``list``, ``retrieve``, ``partial_update``
+       + action ``historico-atualizacoes``)
+   * - ``servidores/services.py``
+     - ``ServidoresService`` (``listar``, ``buscar_por_rf``,
+       ``atualizar_por_rf``, ``listar_historico_atualizacoes``,
+       ``criar_historico_atualizacao``)
+   * - ``servidores/exceptions.py``
+     - ``LocusServiceError``
+>>>>>>> Stashed changes
    * - ``tests/``
      - Testes do proxy de servidores
 
+<<<<<<< Updated upstream
 **Exemplo:** O frontend chama ``GET /api/v1/locus/servidores/?status=ATIVO&search=Ana``; o service monta ``/api/v1/servidores/`` no LOCUS com os mesmos params e executa o GET com ``http_client``.
+=======
+**Exemplos:**
+
+- Listagem: ``GET /api/v1/locus/servidores/?status=ATIVO&search=Ana`` →
+  LOCUS ``GET /api/v1/servidores/`` com os mesmos params.
+- Detalhe/PATCH: ``GET|PATCH /api/v1/locus/servidores/{rf}/`` →
+  LOCUS ``/api/v1/servidores/{rf}/``.
+- Histórico: ``GET|POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/`` →
+  LOCUS ``/api/v1/servidores/{rf}/historico-atualizacoes/``.
+>>>>>>> Stashed changes
 
 Pasta ``config/``
 -----------------
@@ -159,6 +190,13 @@ API — endpoints principais (referência)
 - ``GET /health`` — Healthcheck
 - ``GET /api/v1/locus/servidores/?status=ATIVO`` — Proxy para servidores ativos no LOCUS
 - ``GET /api/v1/locus/servidores/?status=VACANCIADO`` — Proxy para servidores vacanciados no LOCUS
+<<<<<<< Updated upstream
+=======
+- ``GET /api/v1/locus/servidores/{rf}/`` — Proxy do detalhe do servidor no LOCUS
+- ``PATCH /api/v1/locus/servidores/{rf}/`` — Proxy da atualização parcial no LOCUS
+- ``GET /api/v1/locus/servidores/{rf}/historico-atualizacoes/`` — Lista históricos do servidor
+- ``POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/`` — Cria histórico do servidor
+>>>>>>> Stashed changes
 
 Comandos úteis
 --------------

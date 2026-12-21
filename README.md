@@ -10,6 +10,8 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 ### Proxy LOCUS (servidores)
 - `GET /api/v1/locus/servidores/?status=ATIVO` — lista servidores ativos no LOCUS
 - `GET /api/v1/locus/servidores/?status=VACANCIADO` — lista servidores vacanciados no LOCUS
+- `GET /api/v1/locus/servidores/{rf}/` — detalhe do servidor no LOCUS
+- `PATCH /api/v1/locus/servidores/{rf}/` — atualização parcial do servidor no LOCUS
 - `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e é repassado ao LOCUS
 - Demais **query params** (`search`, `page`, etc.) também são encaminhados
 
@@ -29,6 +31,11 @@ Frontend SIGLA
       |                                         /api/v1/...
       +-- /health
       +-- /api/v1/locus/servidores/?status=ATIVO|VACANCIADO
+<<<<<<< Updated upstream
+=======
+      +-- /api/v1/locus/servidores/{rf}/
+      +-- /api/v1/locus/servidores/{rf}/historico-atualizacoes/
+>>>>>>> Stashed changes
       +-- /api/schema/
       +-- /api/docs/
 ```
@@ -107,10 +114,17 @@ A API fica em `http://localhost:8001`.
 | `GET` | `/health` | — |
 | `GET` | `/api/v1/locus/servidores/?status=ATIVO` | `/api/v1/servidores/?status=ATIVO` |
 | `GET` | `/api/v1/locus/servidores/?status=VACANCIADO` | `/api/v1/servidores/?status=VACANCIADO` |
+<<<<<<< Updated upstream
+=======
+| `GET` | `/api/v1/locus/servidores/{rf}/` | `/api/v1/servidores/{rf}/` |
+| `PATCH` | `/api/v1/locus/servidores/{rf}/` | `/api/v1/servidores/{rf}/` |
+| `GET` | `/api/v1/locus/servidores/{rf}/historico-atualizacoes/` | `/api/v1/servidores/{rf}/historico-atualizacoes/` |
+| `POST` | `/api/v1/locus/servidores/{rf}/historico-atualizacoes/` | `/api/v1/servidores/{rf}/historico-atualizacoes/` |
+>>>>>>> Stashed changes
 | `GET` | `/api/schema/` | — |
 | `GET` | `/api/docs/` | — |
 
-Se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP ≥ 400), o BFF responde `400`.
+Na listagem, se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP ≥ 400), o BFF responde `400`. No detalhe e no PATCH, falha de conexão ou URL ausente também responde `400`; status HTTP do LOCUS (incluindo `404`, `400` de validação e `409`) é repassado com o corpo original.
 
 ## Testes, lint e documentação
 
