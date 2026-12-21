@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 class ServidoresViewSet(viewsets.ViewSet):
-    """Proxy de servidores e histórico de atualizações no LOCUS."""
+    """Proxy de servidores, detalhe por RF e histórico no LOCUS."""
 
     lookup_field = "registro_funcional"
     lookup_value_regex = r"[^/]+"
@@ -58,6 +58,66 @@ class ServidoresViewSet(viewsets.ViewSet):
             )
 
         return Response(dados)
+
+    def retrieve(
+        self, request: Request, registro_funcional: str | None = None
+    ) -> Response:
+        """Repassa o GET de detalhe ao LOCUS e devolve status e corpo."""
+        logger.info(
+            f"Consultando servidor | method={request.method} "
+            f"path={request.path} rf={registro_funcional} "
+            f"user={request.user}"
+        )
+        try:
+            status_code, dados = ServidoresService().buscar_por_rf(
+                registro_funcional or ""
+            )
+        except LocusServiceError as exc:
+            logger.exception("Erro ao consultar servidor no LOCUS: %s", exc)
+            return Response(
+                {"detail": "Erro ao consultar servidor no LOCUS"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except Exception as exc:
+            logger.exception(
+                "Erro inesperado ao consultar servidor no LOCUS: %s",
+                exc,
+            )
+            return Response(
+                {"detail": "Erro inesperado ao consultar servidor."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(dados, status=status_code)
+
+    def partial_update(
+        self, request: Request, registro_funcional: str | None = None
+    ) -> Response:
+        """Repassa o PATCH parcial ao LOCUS e devolve status e corpo."""
+        logger.info(
+            f"Atualizando servidor | method={request.method} "
+            f"path={request.path} rf={registro_funcional} "
+            f"user={request.user}"
+        )
+        try:
+            status_code, dados = ServidoresService().atualizar_por_rf(
+                registro_funcional or "", request.data
+            )
+        except LocusServiceError as exc:
+            logger.exception("Erro ao atualizar servidor no LOCUS: %s", exc)
+            return Response(
+                {"detail": "Erro ao atualizar servidor no LOCUS"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except Exception as exc:
+            logger.exception(
+                "Erro inesperado ao atualizar servidor no LOCUS: %s",
+                exc,
+            )
+            return Response(
+                {"detail": "Erro inesperado ao atualizar servidor."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(dados, status=status_code)
 
     @action(
         detail=True,

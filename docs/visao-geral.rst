@@ -14,6 +14,7 @@ Para que serve?
 O sistema permite que a equipe e os frontends da SIGLA:
 
 - **Consultem servidores ativos ou vacanciados** no LOCUS por uma rota unificada
+- **Abram e atualizem o cadastro** de um servidor pelo registro funcional
 - **Consultem e registrem o histórico de atualizações** de um servidor pelo RF
 - **Reusem a autenticação JWT** já adotada nos demais microsserviços
 - **Mantenham a API key do LOCUS** apenas no backend (não no navegador)
@@ -51,7 +52,9 @@ Imagine o seguinte cenário:
 5. Ao registrar uma atualização cadastral, o frontend envia
    ``POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/``; o BFF
    repassa o body ao LOCUS e devolve ``201`` em sucesso.
-6. Se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP de erro), o BFF responde ``400``.
+6. Se a listagem ou o histórico falharem no LOCUS (URL ausente, conexão ou
+   HTTP de erro), o BFF responde ``400``. No detalhe e no PATCH, o BFF
+   devolve o status e o corpo do LOCUS.
 
 Fluxo resumido
 --------------
@@ -61,6 +64,7 @@ Fluxo resumido
    Frontend
       |
       |  GET  /api/v1/locus/servidores/?status=ATIVO|VACANCIADO&...
+      |  GET|PATCH /api/v1/locus/servidores/{rf}/
       |  GET  /api/v1/locus/servidores/{rf}/historico-atualizacoes/
       |  POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/
       v
@@ -68,6 +72,7 @@ Fluxo resumido
       |
       |  http_client (sigla-sdk) + X-API-Key + JWT
       |  → LOCUS GET  /api/v1/servidores/?status=...&...
+      |  → LOCUS GET|PATCH /api/v1/servidores/{rf}/
       |  → LOCUS GET  /api/v1/servidores/{rf}/historico-atualizacoes/
       |  → LOCUS POST /api/v1/servidores/{rf}/historico-atualizacoes/
       v

@@ -206,6 +206,14 @@ guarda o token e o `http_client` o repassa ao LOCUS-BACKEND, junto com a
 - `GET /api/v1/locus/servidores/?status=VACANCIADO`: lista
   servidores vacanciados (proxy para
   `/api/v1/servidores/?status=VACANCIADO` no LOCUS).
+- `GET /api/v1/locus/servidores/{rf}/`: detalhe do servidor
+  (proxy para `/api/v1/servidores/{rf}/` no LOCUS).
+- `PATCH /api/v1/locus/servidores/{rf}/`: atualização parcial
+  (proxy para `/api/v1/servidores/{rf}/` no LOCUS).
+- `GET /api/v1/locus/servidores/{rf}/historico-atualizacoes/`:
+  lista históricos do servidor.
+- `POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/`:
+  cria histórico do servidor.
 
 O parâmetro `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e é
 repassado ao LOCUS junto com os demais query params.
@@ -213,7 +221,10 @@ repassado ao LOCUS junto com os demais query params.
 ## Erros
 
 - **400** com detalhe sobre `status` ausente ou inválido.
-- **400** quando a chamada ao LOCUS falha (conexão ou HTTP de erro).
+- **400** quando a listagem ou o histórico falham no LOCUS
+  (conexão ou HTTP de erro).
+- No detalhe e no PATCH, falha de conexão responde **400**; o status
+  HTTP do LOCUS é repassado com o corpo original.
 """
 
 SPECTACULAR_SETTINGS = {
@@ -225,8 +236,9 @@ SPECTACULAR_SETTINGS = {
         {
             "name": "Servidores",
             "description": (
-                "Consulta de servidores via proxy para o LOCUS-BACKEND. "
-                "Use status=ATIVO ou status=VACANCIADO."
+                "Consulta e atualização de servidores via proxy para o "
+                "LOCUS-BACKEND. Na listagem use status=ATIVO ou "
+                "status=VACANCIADO."
             ),
         },
     ],
