@@ -1,13 +1,10 @@
 """URLs de servidores do app locus."""
 
-from django.urls import path
+from rest_framework.routers import DefaultRouter
 
-from .views import ServidoresView
+from .views import ServidoresViewSet
 
-urlpatterns = [
-    path(
-        "servidores/",
-        ServidoresView.as_view(),
-        name="servidores",
-    ),
-]
+router = DefaultRouter()
+router.register("servidores", ServidoresViewSet, basename="servidores")
+
+urlpatterns = router.urls

@@ -14,6 +14,7 @@ Para que serve?
 O sistema permite que a equipe e os frontends da SIGLA:
 
 - **Consultem servidores ativos ou vacanciados** no LOCUS por uma rota unificada
+- **Consultem e registrem o histórico de atualizações** de um servidor pelo RF
 - **Reusem a autenticação JWT** já adotada nos demais microsserviços
 - **Mantenham a API key do LOCUS** apenas no backend (não no navegador)
 - **Verifiquem a saúde do serviço** via ``/health``
@@ -30,9 +31,9 @@ Este módulo **não trabalha sozinho**. Ele se integra com outros sistemas:
    * - Sistema
      - Papel no fluxo do BFF
    * - **Frontend SIGLA / LOCUS**
-     - Consome o endpoint unificado de servidores
+     - Consome os endpoints de servidores e histórico de atualizações
    * - **LOCUS-BACKEND**
-     - Fonte da verdade dos dados de servidores
+     - Fonte da verdade dos dados de servidores e históricos
    * - **Demais microsserviços SIGLA**
      - Compartilham o mesmo padrão de JWT (``JWT_SIGNING_KEY``) e do ``sigla-sdk``
 
@@ -47,7 +48,10 @@ Imagine o seguinte cenário:
 2. O frontend envia ``GET /api/v1/locus/servidores/?status=ATIVO&search=Maria`` para o BFF (com JWT, se aplicável).
 3. O BFF monta a chamada ao LOCUS em ``/api/v1/servidores/`` com os mesmos query params (incluindo ``status``), a API key e o JWT do usuário (via ``http_client`` do sigla-sdk).
 4. O LOCUS responde com a lista filtrada; em sucesso o BFF devolve o JSON.
-5. Se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP de erro), o BFF responde ``400``.
+5. Ao registrar uma atualização cadastral, o frontend envia
+   ``POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/``; o BFF
+   repassa o body ao LOCUS e devolve ``201`` em sucesso.
+6. Se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP de erro), o BFF responde ``400``.
 
 Fluxo resumido
 --------------
@@ -56,12 +60,16 @@ Fluxo resumido
 
    Frontend
       |
-      |  GET /api/v1/locus/servidores/?status=ATIVO|VACANCIADO&...
+      |  GET  /api/v1/locus/servidores/?status=ATIVO|VACANCIADO&...
+      |  GET  /api/v1/locus/servidores/{rf}/historico-atualizacoes/
+      |  POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/
       v
    SME-SIGLA-BFF
       |
       |  http_client (sigla-sdk) + X-API-Key + JWT
-      |  → LOCUS GET /api/v1/servidores/?status=...&...
+      |  → LOCUS GET  /api/v1/servidores/?status=...&...
+      |  → LOCUS GET  /api/v1/servidores/{rf}/historico-atualizacoes/
+      |  → LOCUS POST /api/v1/servidores/{rf}/historico-atualizacoes/
       v
    LOCUS-BACKEND
 
