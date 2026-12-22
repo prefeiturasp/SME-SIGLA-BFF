@@ -108,7 +108,10 @@ do ALVO. Há uma subpasta por microsserviço, montada em
 
 **Para que serve:**
 
-- Repassar os query params e devolver o status e o corpo do microsserviço
+- Expor ``GET /api/v1/alvo/processos-convocacao/processos-convocacao/``
+  (listagem) e ``.../filtros/``
+- Repassar todos os query params e devolver o status e o corpo do
+  microsserviço
 - Autenticar em cada microsserviço com a sua API key e o JWT do usuário
   (via ``http_client`` do sigla-sdk)
 
@@ -129,8 +132,11 @@ do ALVO. Há uma subpasta por microsserviço, montada em
      - ``AlvoServiceError`` (base das exceções de cada microsserviço)
    * - ``<microsserviço>/``
      - ``exceptions.py``, ``services.py``, ``urls.py`` e ``views.py``
+   * - ``processos_convocacao/views.py``
+     - ``ProcessosConvocacaoViewSet`` (``list`` + action ``filtros``;
+       lookup por ``uuid``)
    * - ``tests/``
-     - Testes da base e da estrutura
+     - Testes da base, da estrutura e de processos de convocação
 
 .. list-table:: Microsserviços do ALVO
    :header-rows: 1
@@ -173,8 +179,11 @@ do ALVO. Há uma subpasta por microsserviço, montada em
      - ``alvo/relatorios/``
      - ``RELATORIOS_API_URL``/``_API_KEY``
 
-Por enquanto nenhuma pasta expõe rotas: o ``urls.py`` está vazio e o
-service já está configurado.
+Por enquanto só ``processos_convocacao`` expõe rotas; nas demais pastas o
+``urls.py`` está vazio e o service já está configurado.
+
+**Exemplo:** ``GET /api/v1/alvo/processos-convocacao/processos-convocacao/?page=1&page_size=10``
+→ MS-ProcessosConvocacao ``GET /api/v1/processos-convocacao/?page=1&page_size=10``.
 
 Pasta ``config/``
 -----------------
@@ -259,6 +268,8 @@ API — endpoints principais (referência)
 - ``PATCH /api/v1/locus/servidores/{rf}/`` — Proxy da atualização parcial no LOCUS
 - ``GET /api/v1/locus/servidores/{rf}/historico-atualizacoes/`` — Lista históricos do servidor
 - ``POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/`` — Cria histórico do servidor
+- ``GET /api/v1/alvo/processos-convocacao/processos-convocacao/`` — Proxy da listagem de processos de convocação
+- ``GET /api/v1/alvo/processos-convocacao/processos-convocacao/filtros/`` — Proxy dos filtros da listagem
 
 Comandos úteis
 --------------

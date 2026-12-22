@@ -129,20 +129,38 @@ As rotas do ALVO seguem o formato ``/api/v1/alvo/<microsserviço>/<recurso>/``.
 O ``<microsserviço>`` é o ``MS_PATH`` do serviço sem o prefixo ``ms-`` e o
 ``<recurso>`` é o mesmo caminho do microsserviço.
 
-Regras da base ``AlvoService``:
+.. list-table:: Mapeamento BFF → MS-ProcessosConvocacao
+   :header-rows: 1
+   :widths: 55 45
 
-- Os query params são repassados ao microsserviço, com a mesma normalização
-  de valores múltiplos do LOCUS.
-- O **status HTTP e o corpo** do microsserviço são devolvidos sem alteração.
-- Falha de conexão, timeout, erro inesperado ou URL não configurada levantam a
-  exceção do microsserviço.
+   * - Endpoint do BFF
+     - Caminho no microsserviço
+   * - ``GET /api/v1/alvo/processos-convocacao/processos-convocacao/``
+     - ``GET /api/v1/processos-convocacao/``
+   * - ``GET /api/v1/alvo/processos-convocacao/processos-convocacao/filtros/``
+     - ``GET /api/v1/processos-convocacao/filtros/``
+
+Regras aplicadas pelo BFF:
+
+- **Todos** os query params são repassados (``page``, ``page_size``,
+  ``status``, ``concurso_uuid``, ``cargo_uuid``, ``data_convocacao_inicio``,
+  ``data_convocacao_fim``, ``search``, ``ordering``, ``formato``...). A
+  normalização de valores múltiplos é a mesma do LOCUS.
+- O **status HTTP e o corpo** do microsserviço são devolvidos sem alteração,
+  inclusive em erro (``400`` de filtro inválido, ``403``, ``404`` de página
+  inválida). Com ``formato=select`` a listagem devolve uma lista.
+- Falha de conexão, timeout, erro inesperado ou URL não configurada
+  respondem ``400`` com ``{"detail": "..."}``.
+- Os ``links`` de paginação (``next``/``previous``) vêm do microsserviço e
+  apontam para o host dele; o frontend navega por ``page``.
 - Cada microsserviço tem o seu par de variáveis ``<NOME>_API_URL`` (com o
   ``MS_PATH``) e ``<NOME>_API_KEY`` (o ``API_KEY`` configurado no serviço).
   O ``http_client`` do sigla-sdk acrescenta o JWT do usuário quando houver.
 - Timeout padrão da chamada HTTP: **30 segundos**.
 
-Os microsserviços do ALVO já têm o prefixo de rota, o service e as variáveis
-configurados, mas ainda não expõem rotas.
+Os demais microsserviços do ALVO (concursos, candidatos, importação de
+arquivos, escolha, agenda, usuários e relatórios) já têm o prefixo de rota,
+o service e as variáveis configurados, mas ainda não expõem rotas.
 
 Autenticação
 ------------

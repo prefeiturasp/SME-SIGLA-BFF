@@ -220,6 +220,15 @@ microsserviços do ALVO, junto com a `X-API-Key` de serviço de cada um.
   lista históricos do servidor.
 - `POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/`:
   cria histórico do servidor.
+- `GET /api/v1/alvo/processos-convocacao/processos-convocacao/`:
+  lista processos de convocação (proxy para
+  `/api/v1/processos-convocacao/` no MS-ProcessosConvocacao).
+- `GET /api/v1/alvo/processos-convocacao/processos-convocacao/filtros/`:
+  filtros da listagem (proxy para
+  `/api/v1/processos-convocacao/filtros/` no MS-ProcessosConvocacao).
+
+As rotas do ALVO seguem o formato `/api/v1/alvo/<microsserviço>/<recurso>/`
+e repassam todos os query params ao microsserviço.
 
 O parâmetro `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e é
 repassado ao LOCUS junto com os demais query params.
@@ -231,6 +240,8 @@ repassado ao LOCUS junto com os demais query params.
   (conexão ou HTTP de erro).
 - No detalhe e no PATCH, falha de conexão responde **400**; o status
   HTTP do LOCUS é repassado com o corpo original.
+- Nas rotas do ALVO, o status HTTP e o corpo do microsserviço são
+  repassados; falha de conexão ou URL não configurada responde **400**.
 """
 
 SPECTACULAR_SETTINGS = {
@@ -245,6 +256,13 @@ SPECTACULAR_SETTINGS = {
                 "Consulta e atualização de servidores via proxy para o "
                 "LOCUS-BACKEND. Na listagem use status=ATIVO ou "
                 "status=VACANCIADO."
+            ),
+        },
+        {
+            "name": "Processos de convocação",
+            "description": (
+                "Listagem e filtros de processos de convocação via proxy "
+                "para o MS-ProcessosConvocacao."
             ),
         },
     ],
