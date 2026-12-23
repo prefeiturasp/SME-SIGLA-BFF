@@ -108,8 +108,9 @@ do ALVO. Há uma subpasta por microsserviço, montada em
 
 **Para que serve:**
 
-- Expor ``GET /api/v1/alvo/processos-convocacao/``
-  (listagem) e ``.../filtros/``
+- Expor ``/api/v1/alvo/processos-convocacao/`` (listagem, filtros,
+  criação, detalhe, edição e passo)
+- Expor ``GET /api/v1/alvo/processos-concursos/concursos/``
 - Repassar todos os query params e devolver o status e o corpo do
   microsserviço
 - Autenticar em cada microsserviço com a sua API key e o JWT do usuário
@@ -128,15 +129,24 @@ do ALVO. Há uma subpasta por microsserviço, montada em
    * - ``services.py``
      - ``AlvoService``: base que lê ``<NOME>_API_URL``/``<NOME>_API_KEY``
        do settings e repassa a chamada (``_repassar``)
+   * - ``views.py``
+     - ``responder_do_ms``: devolve a resposta do microsserviço e converte
+       falhas em ``400``
    * - ``exceptions.py``
      - ``AlvoServiceError`` (base das exceções de cada microsserviço)
    * - ``<microsserviço>/``
      - ``exceptions.py``, ``services.py``, ``urls.py`` e ``views.py``
    * - ``processos_convocacao/views.py``
-     - ``ProcessosConvocacaoViewSet`` (``list`` + action ``filtros``;
-       lookup por ``uuid``)
+     - ``ProcessosConvocacaoViewSet`` (``list``, ``retrieve``, ``create``,
+       ``partial_update`` + actions ``filtros`` e ``passo``; lookup por
+       ``uuid``)
+   * - ``processos_convocacao/serializers.py``
+     - Corpos das escritas, só para o OpenAPI
+   * - ``processos_concursos/views.py``
+     - ``ConcursosViewSet`` (``list``)
    * - ``tests/``
-     - Testes da base, da estrutura e de processos de convocação
+     - Testes da base, da estrutura, de concursos e de processos de
+       convocação
 
 .. list-table:: Microsserviços do ALVO
    :header-rows: 1
@@ -179,8 +189,9 @@ do ALVO. Há uma subpasta por microsserviço, montada em
      - ``alvo/relatorios/``
      - ``RELATORIOS_API_URL``/``_API_KEY``
 
-Por enquanto só ``processos_convocacao`` expõe rotas; nas demais pastas o
-``urls.py`` está vazio e o service já está configurado.
+Por enquanto só ``processos_convocacao`` e ``processos_concursos`` expõem
+rotas; nas demais pastas o ``urls.py`` está vazio e o service já está
+configurado.
 
 **Exemplo:** ``GET /api/v1/alvo/processos-convocacao/?page=1&page_size=10``
 → MS-ProcessosConvocacao ``GET /api/v1/processos-convocacao/?page=1&page_size=10``.
@@ -270,6 +281,11 @@ API — endpoints principais (referência)
 - ``POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/`` — Cria histórico do servidor
 - ``GET /api/v1/alvo/processos-convocacao/`` — Proxy da listagem de processos de convocação
 - ``GET /api/v1/alvo/processos-convocacao/filtros/`` — Proxy dos filtros da listagem
+- ``POST /api/v1/alvo/processos-convocacao/`` — Proxy da criação de processo
+- ``GET /api/v1/alvo/processos-convocacao/{uuid}/`` — Proxy do detalhe
+- ``PATCH /api/v1/alvo/processos-convocacao/{uuid}/`` — Proxy da edição
+- ``PATCH /api/v1/alvo/processos-convocacao/{uuid}/passo/`` — Proxy do passo
+- ``GET /api/v1/alvo/processos-concursos/concursos/`` — Proxy da listagem de concursos
 
 Comandos úteis
 --------------
