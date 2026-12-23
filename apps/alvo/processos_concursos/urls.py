@@ -1,5 +1,10 @@
 """URLs de concursos do app alvo."""
 
-from django.urls import URLPattern
+from rest_framework.routers import SimpleRouter
 
-urlpatterns: list[URLPattern] = []
+from .views import ConcursosViewSet
+
+router = SimpleRouter()
+router.register("concursos", ConcursosViewSet, basename="concursos")
+
+urlpatterns = router.urls
