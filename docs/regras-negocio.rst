@@ -135,9 +135,9 @@ O ``<microsserviço>`` é o ``MS_PATH`` do serviço sem o prefixo ``ms-`` e o
 
    * - Endpoint do BFF
      - Caminho no microsserviço
-   * - ``GET /api/v1/alvo/processos-convocacao/processos-convocacao/``
+   * - ``GET /api/v1/alvo/processos-convocacao/``
      - ``GET /api/v1/processos-convocacao/``
-   * - ``GET /api/v1/alvo/processos-convocacao/processos-convocacao/filtros/``
+   * - ``GET /api/v1/alvo/processos-convocacao/filtros/``
      - ``GET /api/v1/processos-convocacao/filtros/``
 
 Regras aplicadas pelo BFF:
