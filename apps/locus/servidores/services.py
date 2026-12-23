@@ -191,13 +191,22 @@ class ServidoresService:
         """PATCH parcial do servidor no LOCUS pelo RF."""
         return self._chamar_detalhe("patch", registro_funcional, json=dados)
 
+    def reativar_por_rf(self, registro_funcional: str) -> tuple[int, Any]:
+        """POST em /api/v1/servidores/{rf}/reativar/ no LOCUS."""
+        url = f"{self._url_detalhe(registro_funcional)}reativar/"
+        return self._chamar_detalhe("post", registro_funcional, url=url)
+
     def _url_detalhe(self, registro_funcional: str) -> str:
         """Monta /api/v1/servidores/{rf}/ no LOCUS."""
         rf = registro_funcional.strip("/")
         return f"{self.base_url}{self.PATH_SERVIDORES}{rf}/"
 
     def _chamar_detalhe(
-        self, metodo: str, registro_funcional: str, **kwargs: Any
+        self,
+        metodo: str,
+        registro_funcional: str,
+        url: str | None = None,
+        **kwargs: Any,
     ) -> tuple[int, Any]:
         """Chama o detalhe no LOCUS e devolve status e corpo."""
         if not self.base_url:
@@ -208,7 +217,7 @@ class ServidoresService:
             )
             raise LocusServiceError("LOCUS_API_URL não configurado")
 
-        url = self._url_detalhe(registro_funcional)
+        url = url or self._url_detalhe(registro_funcional)
         logger.info(
             "Consultando detalhe no LOCUS-BACKEND | "
             f"method={metodo.upper()} url={url} "

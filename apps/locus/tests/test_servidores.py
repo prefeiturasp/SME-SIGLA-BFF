@@ -13,9 +13,11 @@ RF = "1234567"
 URL_SERVIDORES = "/api/v1/locus/servidores/"
 URL_DETALHE = f"{URL_SERVIDORES}{RF}/"
 URL_HISTORICO = f"{URL_SERVIDORES}{RF}/historico-atualizacoes/"
+URL_REATIVAR = f"{URL_SERVIDORES}{RF}/reativar/"
 URL_LOCUS_SERVIDORES = "http://locus.test/api/v1/servidores/"
 URL_LOCUS_DETALHE = f"{URL_LOCUS_SERVIDORES}{RF}/"
 URL_LOCUS_HISTORICO = f"{URL_LOCUS_SERVIDORES}{RF}/historico-atualizacoes/"
+URL_LOCUS_REATIVAR = f"{URL_LOCUS_DETALHE}reativar/"
 SERVIDOR_DETALHE = {
     "registro_funcional": RF,
     "nome": "Maria Silva",
@@ -78,6 +80,10 @@ def _post_historico(payload=None):
     )
 
 
+def _post_reativar():
+    return Client().post(URL_REATIVAR)
+
+
 def _aplicar_erro(mock_http, tipo: str, status_code: int = 500) -> None:
     if tipo == "http":
         _mock_resp(mock_http, status_code=status_code, corpo={"detail": "erro"})
@@ -105,6 +111,7 @@ def _aplicar_erro(mock_http, tipo: str, status_code: int = 500) -> None:
         lambda: ServidoresService().criar_historico_atualizacao(
             RF, PAYLOAD_HISTORICO
         ),
+        lambda: ServidoresService().reativar_por_rf(RF),
     ],
     ids=[
         "listar",
@@ -112,6 +119,7 @@ def _aplicar_erro(mock_http, tipo: str, status_code: int = 500) -> None:
         "atualizar_por_rf",
         "listar_historico",
         "criar_historico",
+        "reativar_por_rf",
     ],
 )
 def test_service_sem_url_levanta_erro(acao):
@@ -363,6 +371,42 @@ def test_historico_post_cria_ok(mock_post):
     assert kwargs["headers"]["X-API-Key"] == "chave"
 
 
+@LOCUS
+@patch(PATCH_POST)
+def test_reativar_post_ok(mock_post):
+    corpo = {**SERVIDOR_DETALHE, "status": "ATIVO"}
+    _mock_resp(mock_post, corpo=corpo)
+
+    response = _post_reativar()
+
+    assert response.status_code == 200
+    assert response.json() == corpo
+    args, kwargs = mock_post.call_args
+    assert args[0] == URL_LOCUS_REATIVAR
+    assert kwargs["headers"]["X-API-Key"] == "chave"
+
+
+@LOCUS
+@patch(PATCH_POST)
+def test_reativar_repassa_400_do_locus(mock_post):
+    corpo = {"detail": "Servidor já está ativo."}
+    _mock_resp(mock_post, status_code=400, corpo=corpo)
+
+    response = _post_reativar()
+
+    assert response.status_code == 400
+    assert response.json() == corpo
+
+
+@LOCUS
+@patch(PATCH_POST)
+def test_reativar_erro_inesperado_no_service(mock_post):
+    mock_post.side_effect = RuntimeError("boom")
+
+    with pytest.raises(LocusServiceError, match="inesperado"):
+        ServidoresService().reativar_por_rf(RF)
+
+
 # ---------------------------------------------------------------------------
 # Views — erros do LOCUS e exceções genéricas
 # ---------------------------------------------------------------------------
@@ -383,6 +427,8 @@ def test_historico_post_cria_ok(mock_post):
         ("historico_post", "http", 400, "histórico"),
         ("historico_post", "timeout", None, None),
         ("historico_post", "runtime", None, "histórico"),
+        ("reativar", "conn", None, "reativar servidor"),
+        ("reativar", "timeout", None, "reativar servidor"),
     ],
     ids=[
         "servidores_http",
@@ -396,12 +442,14 @@ def test_historico_post_cria_ok(mock_post):
         "historico_post_http",
         "historico_post_timeout",
         "historico_post_runtime",
+        "reativar_conn",
+        "reativar_timeout",
     ],
 )
 def test_proxy_erros_locus_retornam_400(
     endpoint, erro, status_http, detail_contains
 ):
-    if endpoint == "historico_post":
+    if endpoint in {"historico_post", "reativar"}:
         patch_path = PATCH_POST
     elif endpoint == "detalhe_patch":
         patch_path = PATCH_PATCH
@@ -418,6 +466,8 @@ def test_proxy_erros_locus_retornam_400(
             response = _patch_detalhe()
         elif endpoint == "historico_get":
             response = _get_historico()
+        elif endpoint == "reativar":
+            response = _post_reativar()
         else:
             response = _post_historico()
 
@@ -462,6 +512,12 @@ def test_proxy_erros_locus_retornam_400(
             "criar_historico_atualizacao",
             PAYLOAD_HISTORICO,
         ),
+        (
+            "post",
+            URL_REATIVAR,
+            "locus.servidores.views.ServidoresService.reativar_por_rf",
+            None,
+        ),
     ],
     ids=[
         "listar",
@@ -469,6 +525,7 @@ def test_proxy_erros_locus_retornam_400(
         "detalhe_patch",
         "historico_get",
         "historico_post",
+        "reativar",
     ],
 )
 def test_view_exception_generica_retorna_400(
@@ -484,6 +541,8 @@ def test_view_exception_generica_retorna_400(
                 data=json.dumps(payload),
                 content_type="application/json",
             )
+        elif payload is None:
+            response = Client().post(url)
         else:
             response = Client().post(
                 url,

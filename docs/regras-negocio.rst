@@ -12,10 +12,12 @@ O BFF **não é a fonte da verdade** dos dados de servidores. Ele:
 - Exige o parâmetro ``status`` (``ATIVO`` ou ``VACANCIADO``)
 - Repassa a query (incluindo ``status``) ao LOCUS em ``/api/v1/servidores/``
 - Expõe o detalhe e o PATCH de ``/api/v1/locus/servidores/{rf}/``
+- Expõe ``POST /api/v1/locus/servidores/{rf}/reativar/`` (sem payload)
 - Faz proxy de GET/POST do histórico de atualizações por RF
 - Em falha de integração da listagem e do histórico, responde ``400``
   (não persiste dados em banco local)
-- No detalhe e no PATCH, repassa o status e o corpo HTTP do LOCUS
+- No detalhe, no PATCH e na reativação, repassa o status e o corpo HTTP
+  do LOCUS
 
 Configuração obrigatória do LOCUS
 ---------------------------------
@@ -31,7 +33,7 @@ Se ``LOCUS_API_URL`` estiver vazio ou a conexão com o LOCUS falhar, o service l
 - Status: ``400 Bad Request``
 - Corpo: ``{"detail": "..."}`` com a mensagem do erro
 
-Na listagem, HTTP ≥ 400 do LOCUS também vira ``400``. No detalhe e no PATCH, o BFF devolve o mesmo status e o mesmo JSON do LOCUS.
+Na listagem, HTTP ≥ 400 do LOCUS também vira ``400``. No detalhe, no PATCH e na reativação, o BFF devolve o mesmo status e o mesmo JSON do LOCUS.
 
 Parâmetro ``status``
 --------------------
@@ -70,6 +72,8 @@ Endpoints e caminhos upstream
      - ``GET /api/v1/servidores/{rf}/``
    * - ``PATCH /api/v1/locus/servidores/{rf}/``
      - ``PATCH /api/v1/servidores/{rf}/``
+   * - ``POST /api/v1/locus/servidores/{rf}/reativar/``
+     - ``POST /api/v1/servidores/{rf}/reativar/``
    * - ``GET /api/v1/locus/servidores/{rf}/historico-atualizacoes/``
      - ``GET /api/v1/servidores/{rf}/historico-atualizacoes/``
    * - ``POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/``
@@ -85,6 +89,14 @@ Detalhe e PATCH
 - O corpo do PATCH é encaminhado sem transformação.
 - Em sucesso, o JSON do LOCUS é devolvido ao frontend.
 - Status do LOCUS como ``404``, ``400`` de validação por campo e ``409`` são repassados.
+
+Reativação
+----------
+
+``POST /api/v1/locus/servidores/{rf}/reativar/`` não envia payload. O BFF
+chama ``reativar_por_rf`` e o LOCUS em
+``POST /api/v1/servidores/{rf}/reativar/``. Status e corpo do LOCUS
+(incluindo ``400`` se o servidor já estiver ativo) são repassados.
 
 Histórico de atualizações
 -------------------------
@@ -114,7 +126,8 @@ Resposta ao cliente
 
 - Em sucesso na listagem de servidores, o BFF devolve o JSON do LOCUS
   (corpo vazio vira ``{}``; resposta não-dict também vira ``{}``).
-- Em sucesso no detalhe e no PATCH, devolve o JSON e o status do LOCUS.
+- Em sucesso no detalhe, no PATCH e na reativação, devolve o JSON e o
+  status do LOCUS.
 - Em sucesso no GET de histórico, devolve a lista (corpo vazio vira ``[]``).
 - Em sucesso no POST de histórico, devolve o objeto criado com ``201``
   (corpo vazio ou não-dict vira ``{}``).
