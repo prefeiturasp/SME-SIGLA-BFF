@@ -216,6 +216,8 @@ microsserviços do ALVO, junto com a `X-API-Key` de serviço de cada um.
   (proxy para `/api/v1/servidores/{rf}/` no LOCUS).
 - `PATCH /api/v1/locus/servidores/{rf}/`: atualização parcial
   (proxy para `/api/v1/servidores/{rf}/` no LOCUS).
+- `POST /api/v1/locus/servidores/{rf}/reativar/`: reativa o servidor
+  (proxy para `/api/v1/servidores/{rf}/reativar/` no LOCUS).
 - `GET /api/v1/locus/servidores/{rf}/historico-atualizacoes/`:
   lista históricos do servidor.
 - `POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/`:
@@ -238,8 +240,8 @@ repassado ao LOCUS junto com os demais query params.
 - **400** com detalhe sobre `status` ausente ou inválido.
 - **400** quando a listagem ou o histórico falham no LOCUS
   (conexão ou HTTP de erro).
-- No detalhe e no PATCH, falha de conexão responde **400**; o status
-  HTTP do LOCUS é repassado com o corpo original.
+- No detalhe, no PATCH e na reativação, falha de conexão responde
+  **400**; o status HTTP do LOCUS é repassado com o corpo original.
 - Nas rotas do ALVO, o status HTTP e o corpo do microsserviço são
   repassados; falha de conexão ou URL não configurada responde **400**.
 """
