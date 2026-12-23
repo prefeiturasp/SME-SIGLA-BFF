@@ -21,8 +21,8 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 - Body do POST: `motivo`, `data_documento`, `documento`
 
 ### Proxy ALVO (processos de convocação)
-- `GET /api/v1/alvo/processos-convocacao/processos-convocacao/` — lista processos de convocação no MS-ProcessosConvocacao
-- `GET /api/v1/alvo/processos-convocacao/processos-convocacao/filtros/` — filtros da listagem (concursos, cargos e tipos de escolha)
+- `GET /api/v1/alvo/processos-convocacao/` — lista processos de convocação no MS-ProcessosConvocacao
+- `GET /api/v1/alvo/processos-convocacao/filtros/` — filtros da listagem (concursos, cargos e tipos de escolha)
 - Formato das rotas do ALVO: `/api/v1/alvo/<microsserviço>/<recurso>/`
 - **Todos** os query params (`page`, `page_size`, `status`, `concurso_uuid`, `cargo_uuid`, `data_convocacao_inicio`, `data_convocacao_fim`, `search`, `ordering`, `formato`) são encaminhados
 - O status HTTP e o corpo do microsserviço são repassados, inclusive em erro; falha de conexão ou URL não configurada responde `400`
@@ -46,7 +46,7 @@ Frontend SIGLA
       +-- /api/v1/locus/servidores/?status=ATIVO|VACANCIADO
       +-- /api/v1/locus/servidores/{rf}/
       +-- /api/v1/locus/servidores/{rf}/historico-atualizacoes/
-      +-- /api/v1/alvo/processos-convocacao/processos-convocacao/[filtros/]
+      +-- /api/v1/alvo/processos-convocacao/[filtros/]
       +-- /api/schema/
       +-- /api/docs/
 ```
@@ -137,8 +137,8 @@ A API fica em `http://localhost:8001`.
 | `PATCH` | `/api/v1/locus/servidores/{rf}/` | `/api/v1/servidores/{rf}/` |
 | `GET` | `/api/v1/locus/servidores/{rf}/historico-atualizacoes/` | `/api/v1/servidores/{rf}/historico-atualizacoes/` |
 | `POST` | `/api/v1/locus/servidores/{rf}/historico-atualizacoes/` | `/api/v1/servidores/{rf}/historico-atualizacoes/` |
-| `GET` | `/api/v1/alvo/processos-convocacao/processos-convocacao/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/` |
-| `GET` | `/api/v1/alvo/processos-convocacao/processos-convocacao/filtros/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/filtros/` |
+| `GET` | `/api/v1/alvo/processos-convocacao/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/` |
+| `GET` | `/api/v1/alvo/processos-convocacao/filtros/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/filtros/` |
 | `GET` | `/api/schema/` | — |
 | `GET` | `/api/docs/` | — |
 

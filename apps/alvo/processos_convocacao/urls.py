@@ -1,12 +1,12 @@
 """URLs de processos de convocação do app alvo."""
 
-from rest_framework.routers import DefaultRouter
+from rest_framework.routers import SimpleRouter
 
 from .views import ProcessosConvocacaoViewSet
 
-router = DefaultRouter()
+router = SimpleRouter()
 router.register(
-    "processos-convocacao",
+    "",
     ProcessosConvocacaoViewSet,
     basename="processos-convocacao",
 )

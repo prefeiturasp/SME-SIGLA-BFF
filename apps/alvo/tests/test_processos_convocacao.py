@@ -10,7 +10,7 @@ from alvo.processos_convocacao.views import ProcessosConvocacaoViewSet
 from django.test import Client, override_settings
 from drf_spectacular.generators import SchemaGenerator
 
-URL_LISTA = "/api/v1/alvo/processos-convocacao/processos-convocacao/"
+URL_LISTA = "/api/v1/alvo/processos-convocacao/"
 URL_FILTROS = f"{URL_LISTA}filtros/"
 URL_MS_LISTA = "http://convocacao.test/api/v1/processos-convocacao/"
 URL_MS_FILTROS = f"{URL_MS_LISTA}filtros/"

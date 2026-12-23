@@ -134,5 +134,5 @@ def test_urls_do_alvo_montam_um_prefixo_por_microsservico():
 
 def test_rotas_do_alvo_ficam_sob_api_v1():
     assert reverse("processos-convocacao-list") == (
-        "/api/v1/alvo/processos-convocacao/processos-convocacao/"
+        "/api/v1/alvo/processos-convocacao/"
     )

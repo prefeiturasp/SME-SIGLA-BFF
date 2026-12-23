@@ -220,10 +220,10 @@ microsserviços do ALVO, junto com a `X-API-Key` de serviço de cada um.
   lista históricos do servidor.
 - `POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/`:
   cria histórico do servidor.
-- `GET /api/v1/alvo/processos-convocacao/processos-convocacao/`:
+- `GET /api/v1/alvo/processos-convocacao/`:
   lista processos de convocação (proxy para
   `/api/v1/processos-convocacao/` no MS-ProcessosConvocacao).
-- `GET /api/v1/alvo/processos-convocacao/processos-convocacao/filtros/`:
+- `GET /api/v1/alvo/processos-convocacao/filtros/`:
   filtros da listagem (proxy para
   `/api/v1/processos-convocacao/filtros/` no MS-ProcessosConvocacao).
 
