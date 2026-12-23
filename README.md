@@ -1,6 +1,6 @@
 # SME-SIGLA-BFF
 
-Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos frontends e faz **proxy** das consultas de servidores e histórico de atualizações para o **LOCUS-BACKEND** e dos processos de convocação para os **microsserviços do ALVO**, sem persistir esses dados localmente.
+Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos frontends e faz **proxy** das consultas de servidores e histórico de atualizações para o **LOCUS-BACKEND** e dos concursos e processos de convocação para os **microsserviços do ALVO**, sem persistir esses dados localmente.
 
 ## Funcionalidades
 
@@ -23,10 +23,20 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 ### Proxy ALVO (processos de convocação)
 - `GET /api/v1/alvo/processos-convocacao/` — lista processos de convocação no MS-ProcessosConvocacao
 - `GET /api/v1/alvo/processos-convocacao/filtros/` — filtros da listagem (concursos, cargos e tipos de escolha)
+- `POST /api/v1/alvo/processos-convocacao/` — cria um processo de convocação
+- `GET /api/v1/alvo/processos-convocacao/{uuid}/` — detalhe do processo
+- `PATCH /api/v1/alvo/processos-convocacao/{uuid}/` — atualização parcial do processo
+- `PATCH /api/v1/alvo/processos-convocacao/{uuid}/passo/` — atualiza o passo do fluxo de criação
+- O corpo de `POST` e `PATCH` é JSON (outro formato responde `415`) e é validado pelo microsserviço
+
+### Proxy ALVO (concursos)
+- `GET /api/v1/alvo/processos-concursos/concursos/` — lista concursos no MS-ProcessosConcursos (`formato=select`, `status`, `situacao__in`...)
+
+### Regras comuns do ALVO
 - Formato das rotas do ALVO: `/api/v1/alvo/<microsserviço>/<recurso>/`
-- **Todos** os query params (`page`, `page_size`, `status`, `concurso_uuid`, `cargo_uuid`, `data_convocacao_inicio`, `data_convocacao_fim`, `search`, `ordering`, `formato`) são encaminhados
+- **Todos** os query params são encaminhados
 - O status HTTP e o corpo do microsserviço são repassados, inclusive em erro; falha de conexão ou URL não configurada responde `400`
-- Os demais microsserviços do ALVO (concursos, candidatos, importação de arquivos, escolha, agenda, usuários e relatórios) já têm pasta, service e variáveis configurados, ainda sem rotas
+- Os demais microsserviços do ALVO (candidatos, importação de arquivos, escolha, agenda, usuários e relatórios) já têm pasta, service e variáveis configurados, ainda sem rotas
 
 ### Segurança e observabilidade
 - Autenticação JWT (SimpleJWT / `JWTStatelessUserAuthentication`)
@@ -46,7 +56,8 @@ Frontend SIGLA
       +-- /api/v1/locus/servidores/?status=ATIVO|VACANCIADO
       +-- /api/v1/locus/servidores/{rf}/
       +-- /api/v1/locus/servidores/{rf}/historico-atualizacoes/
-      +-- /api/v1/alvo/processos-convocacao/[filtros/]
+      +-- /api/v1/alvo/processos-convocacao/[filtros/ | {uuid}/ | {uuid}/passo/]
+      +-- /api/v1/alvo/processos-concursos/concursos/
       +-- /api/schema/
       +-- /api/docs/
 ```
@@ -139,6 +150,11 @@ A API fica em `http://localhost:8001`.
 | `POST` | `/api/v1/locus/servidores/{rf}/historico-atualizacoes/` | `/api/v1/servidores/{rf}/historico-atualizacoes/` |
 | `GET` | `/api/v1/alvo/processos-convocacao/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/` |
 | `GET` | `/api/v1/alvo/processos-convocacao/filtros/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/filtros/` |
+| `POST` | `/api/v1/alvo/processos-convocacao/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/` |
+| `GET` | `/api/v1/alvo/processos-convocacao/{uuid}/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/{uuid}/` |
+| `PATCH` | `/api/v1/alvo/processos-convocacao/{uuid}/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/{uuid}/` |
+| `PATCH` | `/api/v1/alvo/processos-convocacao/{uuid}/passo/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/{uuid}/passo/` |
+| `GET` | `/api/v1/alvo/processos-concursos/concursos/` | MS-ProcessosConcursos `/api/v1/concursos/` |
 | `GET` | `/api/schema/` | — |
 | `GET` | `/api/docs/` | — |
 
@@ -166,9 +182,11 @@ SME-SIGLA-BFF/
 │   │   └── servidores/       # service/views com http_client do sigla-sdk
 │   └── alvo/                 # proxy para os microsserviços do ALVO
 │       ├── services.py       # AlvoService: base de proxy
-│       ├── processos_convocacao/   # listagem e filtros (implementado)
-│       └── processos_concursos/, candidatos/, importa_arquivos/,
-│           escolha/, agenda/, admin_usuarios/, relatorios/  # estrutura inicial
+│       ├── views.py          # responder_do_ms: resposta e erros do proxy
+│       ├── processos_convocacao/   # listagem, filtros, detalhe e escrita
+│       ├── processos_concursos/    # listagem de concursos
+│       └── candidatos/, importa_arquivos/, escolha/, agenda/,
+│           admin_usuarios/, relatorios/  # estrutura inicial
 ├── config/                   # settings, urls, wsgi
 ├── docs/                     # documentação Sphinx
 ├── requirements/             # base / local / production

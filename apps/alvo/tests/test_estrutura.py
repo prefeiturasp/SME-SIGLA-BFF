@@ -136,3 +136,6 @@ def test_rotas_do_alvo_ficam_sob_api_v1():
     assert reverse("processos-convocacao-list") == (
         "/api/v1/alvo/processos-convocacao/"
     )
+    assert reverse("concursos-list") == (
+        "/api/v1/alvo/processos-concursos/concursos/"
+    )

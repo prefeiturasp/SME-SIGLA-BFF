@@ -13,6 +13,7 @@ from django.test import override_settings
 PATH_RECURSO = "/api/v1/recurso/"
 URL_RECURSO = f"http://ms.test{PATH_RECURSO}"
 PATCH_GET = "alvo.services.http_client.get"
+PATCH_POST = "alvo.services.http_client.post"
 
 COM_MS = override_settings(
     TESTE_API_URL="http://ms.test", TESTE_API_KEY="chave"
@@ -33,6 +34,11 @@ class ServicoTeste(AlvoService):
     def buscar(self, params: Any = None) -> tuple[int, Any]:
         return self._repassar(
             "get", PATH_RECURSO, params=params, contexto="Buscando recurso"
+        )
+
+    def enviar(self, dados: Any) -> tuple[int, Any]:
+        return self._repassar(
+            "post", PATH_RECURSO, dados=dados, contexto="Criando recurso"
         )
 
 
@@ -137,6 +143,7 @@ def test_chama_url_do_ms_com_api_key_do_setting(mock_get):
     }
     assert kwargs["timeout"] == 30
     assert "params" not in kwargs
+    assert "json" not in kwargs
 
 
 @override_settings(TESTE_API_URL="http://ms.test/", TESTE_API_KEY="chave")
@@ -175,3 +182,21 @@ def test_repassa_params_de_dict_simples(mock_get):
 
     _, kwargs = mock_get.call_args
     assert kwargs["params"] == {"page": "2", "page_size": "10"}
+
+
+@COM_MS
+@pytest.mark.parametrize(
+    "dados",
+    [{"nome": "Convocação"}, {}],
+    ids=["com_campos", "vazio"],
+)
+@patch(PATCH_POST)
+def test_envia_dados_como_json(mock_post, dados):
+    _mock_resp(mock_post, status_code=201)
+
+    status_code, _ = ServicoTeste().enviar(dados)
+
+    assert status_code == 201
+    args, kwargs = mock_post.call_args
+    assert args[0] == URL_RECURSO
+    assert kwargs["json"] == dados

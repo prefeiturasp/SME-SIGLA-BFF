@@ -139,6 +139,23 @@ O ``<microsserviço>`` é o ``MS_PATH`` do serviço sem o prefixo ``ms-`` e o
      - ``GET /api/v1/processos-convocacao/``
    * - ``GET /api/v1/alvo/processos-convocacao/filtros/``
      - ``GET /api/v1/processos-convocacao/filtros/``
+   * - ``POST /api/v1/alvo/processos-convocacao/``
+     - ``POST /api/v1/processos-convocacao/``
+   * - ``GET /api/v1/alvo/processos-convocacao/{uuid}/``
+     - ``GET /api/v1/processos-convocacao/{uuid}/``
+   * - ``PATCH /api/v1/alvo/processos-convocacao/{uuid}/``
+     - ``PATCH /api/v1/processos-convocacao/{uuid}/``
+   * - ``PATCH /api/v1/alvo/processos-convocacao/{uuid}/passo/``
+     - ``PATCH /api/v1/processos-convocacao/{uuid}/passo/``
+
+.. list-table:: Mapeamento BFF → MS-ProcessosConcursos
+   :header-rows: 1
+   :widths: 55 45
+
+   * - Endpoint do BFF
+     - Caminho no microsserviço
+   * - ``GET /api/v1/alvo/processos-concursos/concursos/``
+     - ``GET /api/v1/concursos/``
 
 Regras aplicadas pelo BFF:
 
@@ -146,6 +163,11 @@ Regras aplicadas pelo BFF:
   ``status``, ``concurso_uuid``, ``cargo_uuid``, ``data_convocacao_inicio``,
   ``data_convocacao_fim``, ``search``, ``ordering``, ``formato``...). A
   normalização de valores múltiplos é a mesma do LOCUS.
+- O corpo de ``POST`` e ``PATCH`` é repassado como JSON, sem validação no
+  BFF. Outro formato responde ``415`` e JSON malformado responde ``400``,
+  sem chamar o microsserviço.
+- O ``{uuid}`` precisa ser um UUID; outro valor responde ``404``.
+- O ``PATCH`` do processo não altera o passo; use a rota ``passo/``.
 - O **status HTTP e o corpo** do microsserviço são devolvidos sem alteração,
   inclusive em erro (``400`` de filtro inválido, ``403``, ``404`` de página
   inválida). Com ``formato=select`` a listagem devolve uma lista.
@@ -158,8 +180,8 @@ Regras aplicadas pelo BFF:
   O ``http_client`` do sigla-sdk acrescenta o JWT do usuário quando houver.
 - Timeout padrão da chamada HTTP: **30 segundos**.
 
-Os demais microsserviços do ALVO (concursos, candidatos, importação de
-arquivos, escolha, agenda, usuários e relatórios) já têm o prefixo de rota,
+Os demais microsserviços do ALVO (candidatos, importação de arquivos,
+escolha, agenda, usuários e relatórios) já têm o prefixo de rota,
 o service e as variáveis configurados, mas ainda não expõem rotas.
 
 Autenticação
