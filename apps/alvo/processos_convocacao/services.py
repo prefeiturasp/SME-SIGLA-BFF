@@ -39,7 +39,7 @@ class ProcessosConvocacaoService(AlvoService):
         """GET em /api/v1/processos-convocacao/<uuid>/."""
         return self._repassar(
             "get",
-            self._path_processo(uuid),
+            f"{self.PATH_PROCESSOS}{uuid}/",
             contexto=f"Consultando processo de convocação | uuid={uuid}",
         )
 
@@ -56,7 +56,7 @@ class ProcessosConvocacaoService(AlvoService):
         """PATCH em /api/v1/processos-convocacao/<uuid>/."""
         return self._repassar(
             "patch",
-            self._path_processo(uuid),
+            f"{self.PATH_PROCESSOS}{uuid}/",
             dados=dados,
             contexto=f"Atualizando processo de convocação | uuid={uuid}",
         )
@@ -65,13 +65,9 @@ class ProcessosConvocacaoService(AlvoService):
         """PATCH em /api/v1/processos-convocacao/<uuid>/passo/."""
         return self._repassar(
             "patch",
-            f"{self._path_processo(uuid)}passo/",
+            f"{self.PATH_PROCESSOS}{uuid}/passo/",
             dados=dados,
             contexto=(
                 f"Atualizando passo do processo de convocação | uuid={uuid}"
             ),
         )
-
-    def _path_processo(self, uuid: str) -> str:
-        """Monta o caminho de um processo no MS."""
-        return f"{self.PATH_PROCESSOS}{uuid}/"

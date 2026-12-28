@@ -15,6 +15,8 @@ class ConcursoService(AlvoService):
     erro = ConcursoServiceError
 
     PATH_CONCURSOS = "/api/v1/concursos/"
+    PATH_CARGOS = "/api/v1/cargos/"
+    PATH_AUTORIZACOES = "/api/v1/autorizacoes-publicadas/"
 
     def listar(self, params: Any) -> tuple[int, Any]:
         """GET em /api/v1/concursos/ com os query params."""
@@ -24,9 +26,6 @@ class ConcursoService(AlvoService):
             params=params,
             contexto="Listando concursos",
         )
-
-    PATH_CARGOS = "/api/v1/cargos/"
-    PATH_AUTORIZACOES = "/api/v1/autorizacoes-publicadas/"
 
     def detalhar(self, uuid: str) -> tuple[int, Any]:
         """GET em /api/v1/concursos/{uuid}/."""
