@@ -2,13 +2,12 @@
 
 import logging
 
+from locus.servidores.exceptions import LocusServiceError
+from locus.servidores.services import STATUS_PERMITIDOS, ServidoresService
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.request import Request
 from rest_framework.response import Response
-
-from locus.servidores.exceptions import LocusServiceError
-from locus.servidores.services import STATUS_PERMITIDOS, ServidoresService
 
 logger = logging.getLogger(__name__)
 
@@ -115,6 +114,37 @@ class ServidoresViewSet(viewsets.ViewSet):
             )
             return Response(
                 {"detail": "Erro inesperado ao atualizar servidor."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(dados, status=status_code)
+
+    @action(detail=True, methods=["post"], url_path="reativar")
+    def reativar(
+        self, request: Request, registro_funcional: str | None = None
+    ) -> Response:
+        """Repassa o POST de reativação ao LOCUS e devolve status e corpo."""
+        logger.info(
+            f"Reativando servidor | method={request.method} "
+            f"path={request.path} rf={registro_funcional} "
+            f"user={request.user}"
+        )
+        try:
+            status_code, dados = ServidoresService().reativar_por_rf(
+                registro_funcional or ""
+            )
+        except LocusServiceError as exc:
+            logger.exception("Erro ao reativar servidor no LOCUS: %s", exc)
+            return Response(
+                {"detail": "Erro ao reativar servidor no LOCUS"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except Exception as exc:
+            logger.exception(
+                "Erro inesperado ao reativar servidor no LOCUS: %s",
+                exc,
+            )
+            return Response(
+                {"detail": "Erro inesperado ao reativar servidor."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response(dados, status=status_code)

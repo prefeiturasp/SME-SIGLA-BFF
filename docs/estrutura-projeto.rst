@@ -62,6 +62,7 @@ e do histórico de atualizações para o LOCUS-BACKEND.
 
 - Expor a rota unificada ``/api/v1/locus/servidores/?status=ATIVO|VACANCIADO``
 - Expor o detalhe e o PATCH ``/api/v1/locus/servidores/{rf}/``
+- Expor ``POST /api/v1/locus/servidores/{rf}/reativar/``
 - Expor ``GET``/``POST`` em ``/api/v1/locus/servidores/{rf}/historico-atualizacoes/``
 - Repassar ``status`` e demais query params ao LOCUS
 - Autenticar no LOCUS com API key e JWT do usuário (via ``http_client`` do sigla-sdk)
@@ -77,14 +78,14 @@ e do histórico de atualizações para o LOCUS-BACKEND.
    * - ``urls.py``
      - Agrega rotas de servidores
    * - ``servidores/urls.py``
-     - Rotas de listagem, detalhe por RF e histórico de atualizações
+     - Rotas de listagem, detalhe por RF, reativação e histórico
    * - ``servidores/views.py``
      - ``ServidoresViewSet`` (``list``, ``retrieve``, ``partial_update``
-       + action ``historico-atualizacoes``)
+       + actions ``reativar`` e ``historico-atualizacoes``)
    * - ``servidores/services.py``
      - ``ServidoresService`` (``listar``, ``buscar_por_rf``,
-       ``atualizar_por_rf``, ``listar_historico_atualizacoes``,
-       ``criar_historico_atualizacao``)
+       ``atualizar_por_rf``, ``reativar_por_rf``,
+       ``listar_historico_atualizacoes``, ``criar_historico_atualizacao``)
    * - ``servidores/exceptions.py``
      - ``LocusServiceError``
    * - ``tests/``
@@ -96,6 +97,8 @@ e do histórico de atualizações para o LOCUS-BACKEND.
   LOCUS ``GET /api/v1/servidores/`` com os mesmos params.
 - Detalhe/PATCH: ``GET|PATCH /api/v1/locus/servidores/{rf}/`` →
   LOCUS ``/api/v1/servidores/{rf}/``.
+- Reativar: ``POST /api/v1/locus/servidores/{rf}/reativar/`` →
+  LOCUS ``POST /api/v1/servidores/{rf}/reativar/``.
 - Histórico: ``GET|POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/`` →
   LOCUS ``/api/v1/servidores/{rf}/historico-atualizacoes/``.
 
@@ -266,6 +269,7 @@ API — endpoints principais (referência)
 - ``GET /api/v1/locus/servidores/?status=VACANCIADO`` — Proxy para servidores vacanciados no LOCUS
 - ``GET /api/v1/locus/servidores/{rf}/`` — Proxy do detalhe do servidor no LOCUS
 - ``PATCH /api/v1/locus/servidores/{rf}/`` — Proxy da atualização parcial no LOCUS
+- ``POST /api/v1/locus/servidores/{rf}/reativar/`` — Proxy da reativação no LOCUS
 - ``GET /api/v1/locus/servidores/{rf}/historico-atualizacoes/`` — Lista históricos do servidor
 - ``POST /api/v1/locus/servidores/{rf}/historico-atualizacoes/`` — Cria histórico do servidor
 - ``GET /api/v1/alvo/processos-convocacao/`` — Proxy da listagem de processos de convocação
