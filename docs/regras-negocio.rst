@@ -125,7 +125,8 @@ Resposta ao cliente
 Proxy ALVO (microsserviços)
 ---------------------------
 
-As rotas do ALVO seguem o formato ``/api/v1/alvo/<microsserviço>/<recurso>/``.
+As rotas do ALVO seguem o formato ``/api/v1/alvo/<microsserviço>/<recurso>/``
+(concursos fica direto em ``/api/v1/alvo/concursos/``).
 O ``<microsserviço>`` é o ``MS_PATH`` do serviço sem o prefixo ``ms-`` e o
 ``<recurso>`` é o mesmo caminho do microsserviço.
 
@@ -154,7 +155,7 @@ O ``<microsserviço>`` é o ``MS_PATH`` do serviço sem o prefixo ``ms-`` e o
 
    * - Endpoint do BFF
      - Caminho no microsserviço
-   * - ``GET /api/v1/alvo/processos-concursos/concursos/``
+   * - ``GET /api/v1/alvo/concursos/``
      - ``GET /api/v1/concursos/``
 
 Regras aplicadas pelo BFF:

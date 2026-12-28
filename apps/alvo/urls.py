@@ -8,8 +8,8 @@ urlpatterns = [
         include("alvo.processos_convocacao.urls"),
     ),
     path(
-        "alvo/processos-concursos/",
-        include("alvo.processos_concursos.urls"),
+        "alvo/",
+        include("alvo.concurso.urls"),
     ),
     path("alvo/candidatos/", include("alvo.candidatos.urls")),
     path("alvo/importa-arquivos/", include("alvo.importa_arquivos.urls")),

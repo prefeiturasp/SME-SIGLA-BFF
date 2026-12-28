@@ -19,10 +19,10 @@ MICROSSERVICOS = [
         "MS-ProcessosConvocacao",
     ),
     (
-        "processos_concursos",
-        "processos-concursos",
-        "ProcessosConcursosService",
-        "ProcessosConcursosServiceError",
+        "concurso",
+        "",
+        "ConcursoService",
+        "ConcursoServiceError",
         "CONCURSOS",
         "MS-ProcessosConcursos",
     ),
@@ -127,7 +127,7 @@ def test_urls_do_alvo_montam_um_prefixo_por_microsservico():
     }
 
     assert montados == {
-        f"alvo/{prefixo}/": f"alvo.{pasta}.urls"
+        f"alvo/{prefixo}/".replace("//", "/"): f"alvo.{pasta}.urls"
         for pasta, prefixo, *_ in MICROSSERVICOS
     }
 
@@ -136,6 +136,4 @@ def test_rotas_do_alvo_ficam_sob_api_v1():
     assert reverse("processos-convocacao-list") == (
         "/api/v1/alvo/processos-convocacao/"
     )
-    assert reverse("concursos-list") == (
-        "/api/v1/alvo/processos-concursos/concursos/"
-    )
+    assert reverse("concursos-list") == ("/api/v1/alvo/concursos/")

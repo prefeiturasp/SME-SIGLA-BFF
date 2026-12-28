@@ -234,11 +234,12 @@ microsserviços do ALVO, junto com a `X-API-Key` de serviço de cada um.
   atualização parcial do processo.
 - `PATCH /api/v1/alvo/processos-convocacao/{uuid}/passo/`:
   atualiza o passo do fluxo de criação.
-- `GET /api/v1/alvo/processos-concursos/concursos/`:
+- `GET /api/v1/alvo/concursos/`:
   lista concursos (proxy para `/api/v1/concursos/` no
   MS-ProcessosConcursos).
 
 As rotas do ALVO seguem o formato `/api/v1/alvo/<microsserviço>/<recurso>/`
+(concursos fica direto em `/api/v1/alvo/concursos/`)
 e repassam todos os query params ao microsserviço.
 
 O parâmetro `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e é

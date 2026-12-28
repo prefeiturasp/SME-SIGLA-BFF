@@ -30,10 +30,14 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 - O corpo de `POST` e `PATCH` é JSON (outro formato responde `415`) e é validado pelo microsserviço
 
 ### Proxy ALVO (concursos)
-- `GET /api/v1/alvo/processos-concursos/concursos/` — lista concursos no MS-ProcessosConcursos (`formato=select`, `status`, `situacao__in`...)
+- `GET /api/v1/alvo/concursos/` — lista concursos no MS-ProcessosConcursos (`formato=select`, `status`, `situacao__in`...)
+
+- `GET /api/v1/alvo/concursos/{uuid}/`, `POST /api/v1/alvo/concursos/`, `PATCH /api/v1/alvo/concursos/{uuid}/`
+- `GET /api/v1/alvo/cargos/` e `GET /api/v1/alvo/cargos/autorizacoes-publicadas/`
+- `GET`/`POST /api/v1/alvo/autorizacoes-publicadas/`, `PATCH`/`DELETE .../{uuid}/`
 
 ### Regras comuns do ALVO
-- Formato das rotas do ALVO: `/api/v1/alvo/<microsserviço>/<recurso>/`
+- Formato das rotas do ALVO: `/api/v1/alvo/<microsserviço>/<recurso>/` (concursos fica direto em `/api/v1/alvo/concursos/`)
 - **Todos** os query params são encaminhados
 - O status HTTP e o corpo do microsserviço são repassados, inclusive em erro; falha de conexão ou URL não configurada responde `400`
 - Os demais microsserviços do ALVO (candidatos, importação de arquivos, escolha, agenda, usuários e relatórios) já têm pasta, service e variáveis configurados, ainda sem rotas
@@ -57,7 +61,7 @@ Frontend SIGLA
       +-- /api/v1/locus/servidores/{rf}/
       +-- /api/v1/locus/servidores/{rf}/historico-atualizacoes/
       +-- /api/v1/alvo/processos-convocacao/[filtros/ | {uuid}/ | {uuid}/passo/]
-      +-- /api/v1/alvo/processos-concursos/concursos/
+      +-- /api/v1/alvo/concursos/
       +-- /api/schema/
       +-- /api/docs/
 ```
@@ -154,7 +158,7 @@ A API fica em `http://localhost:8001`.
 | `GET` | `/api/v1/alvo/processos-convocacao/{uuid}/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/{uuid}/` |
 | `PATCH` | `/api/v1/alvo/processos-convocacao/{uuid}/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/{uuid}/` |
 | `PATCH` | `/api/v1/alvo/processos-convocacao/{uuid}/passo/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/{uuid}/passo/` |
-| `GET` | `/api/v1/alvo/processos-concursos/concursos/` | MS-ProcessosConcursos `/api/v1/concursos/` |
+| `GET` | `/api/v1/alvo/concursos/` | MS-ProcessosConcursos `/api/v1/concursos/` |
 | `GET` | `/api/schema/` | — |
 | `GET` | `/api/docs/` | — |
 
@@ -184,7 +188,7 @@ SME-SIGLA-BFF/
 │       ├── services.py       # AlvoService: base de proxy
 │       ├── views.py          # responder_do_ms: resposta e erros do proxy
 │       ├── processos_convocacao/   # listagem, filtros, detalhe e escrita
-│       ├── processos_concursos/    # listagem de concursos
+│       ├── concurso/    # listagem de concursos
 │       └── candidatos/, importa_arquivos/, escolha/, agenda/,
 │           admin_usuarios/, relatorios/  # estrutura inicial
 ├── config/                   # settings, urls, wsgi

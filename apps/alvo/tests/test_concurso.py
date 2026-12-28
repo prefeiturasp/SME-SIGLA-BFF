@@ -7,11 +7,12 @@ import pytest
 import requests
 from django.test import Client, override_settings
 from drf_spectacular.generators import SchemaGenerator
+from rest_framework.test import APIClient
 
-URL_LISTA = "/api/v1/alvo/processos-concursos/concursos/"
+URL_LISTA = "/api/v1/alvo/concursos/"
 URL_MS_LISTA = "http://concursos.test/api/v1/concursos/"
 PATCH_GET = "alvo.services.http_client.get"
-PATCH_SERVICE = "alvo.processos_concursos.views.ProcessosConcursosService"
+PATCH_SERVICE = "alvo.concurso.views.ConcursoService"
 DETALHE_ERRO = "Erro ao listar concursos no MS-ProcessosConcursos"
 
 OPCOES = [
@@ -115,7 +116,52 @@ def test_schema_documenta_a_listagem():
 
     lista = schema["paths"][URL_LISTA]["get"]
 
-    assert lista["operationId"] == "alvo_processos_concursos_listar"
+    assert lista["operationId"] == "alvo_concurso_listar"
     assert lista["tags"] == ["Concursos"]
     nomes = {parametro["name"] for parametro in lista["parameters"]}
     assert {"formato", "status", "situacao__in"} <= nomes
+
+
+UUID = "11111111-1111-1111-1111-111111111111"
+BASE = "/api/v1/alvo"
+
+
+@pytest.mark.parametrize(
+    "metodo,rota,caminho_ms",
+    [
+        ("get", f"concursos/{UUID}/", f"concursos/{UUID}/"),
+        ("post", "concursos/", "concursos/"),
+        ("patch", f"concursos/{UUID}/", f"concursos/{UUID}/"),
+        ("get", "cargos/", "cargos/"),
+        (
+            "get",
+            "cargos/autorizacoes-publicadas/",
+            "cargos/autorizacoes-publicadas/",
+        ),
+        ("get", "autorizacoes-publicadas/", "autorizacoes-publicadas/"),
+        ("post", "autorizacoes-publicadas/", "autorizacoes-publicadas/"),
+        (
+            "patch",
+            f"autorizacoes-publicadas/{UUID}/",
+            f"autorizacoes-publicadas/{UUID}/",
+        ),
+        (
+            "delete",
+            f"autorizacoes-publicadas/{UUID}/",
+            f"autorizacoes-publicadas/{UUID}/",
+        ),
+    ],
+)
+def test_rota_repassa_ao_ms(settings, metodo, rota, caminho_ms):
+    settings.CONCURSOS_API_URL = "http://ms"
+    status_ms = 204 if metodo == "delete" else 200
+
+    with patch(f"alvo.services.http_client.{metodo}") as mock_http:
+        mock_http.return_value.status_code = status_ms
+        mock_http.return_value.content = b""
+        resposta = getattr(APIClient(), metodo)(
+            f"{BASE}/{rota}", format="json"
+        )
+
+    assert resposta.status_code == status_ms
+    assert mock_http.call_args.args[0] == f"http://ms/api/v1/{caminho_ms}"

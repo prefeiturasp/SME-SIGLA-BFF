@@ -104,13 +104,14 @@ e do histórico de atualizações para o LOCUS-BACKEND.
 
 **O que faz:** Faz proxy das rotas do frontend ALVO para os microsserviços
 do ALVO. Há uma subpasta por microsserviço, montada em
-``/api/v1/alvo/<microsserviço>/``.
+``/api/v1/alvo/<microsserviço>/``
+(concursos fica direto em ``/api/v1/alvo/concursos/``).
 
 **Para que serve:**
 
 - Expor ``/api/v1/alvo/processos-convocacao/`` (listagem, filtros,
   criação, detalhe, edição e passo)
-- Expor ``GET /api/v1/alvo/processos-concursos/concursos/``
+- Expor ``GET /api/v1/alvo/concursos/``
 - Repassar todos os query params e devolver o status e o corpo do
   microsserviço
 - Autenticar em cada microsserviço com a sua API key e o JWT do usuário
@@ -142,7 +143,7 @@ do ALVO. Há uma subpasta por microsserviço, montada em
        ``uuid``)
    * - ``processos_convocacao/serializers.py``
      - Corpos das escritas, só para o OpenAPI
-   * - ``processos_concursos/views.py``
+   * - ``concurso/views.py``
      - ``ConcursosViewSet`` (``list``)
    * - ``tests/``
      - Testes da base, da estrutura, de concursos e de processos de
@@ -161,8 +162,8 @@ do ALVO. Há uma subpasta por microsserviço, montada em
      - ``alvo/processos-convocacao/``
      - ``PROCESSOS_CONVOCACAO_API_URL``/``_API_KEY``
    * - MS-ProcessosConcursos
-     - ``processos_concursos``
-     - ``alvo/processos-concursos/``
+     - ``concurso``
+     - ``alvo/``
      - ``CONCURSOS_API_URL``/``_API_KEY``
    * - MS-Candidatos
      - ``candidatos``
@@ -189,7 +190,7 @@ do ALVO. Há uma subpasta por microsserviço, montada em
      - ``alvo/relatorios/``
      - ``RELATORIOS_API_URL``/``_API_KEY``
 
-Por enquanto só ``processos_convocacao`` e ``processos_concursos`` expõem
+Por enquanto só ``processos_convocacao`` e ``concurso`` expõem
 rotas; nas demais pastas o ``urls.py`` está vazio e o service já está
 configurado.
 
@@ -285,7 +286,7 @@ API — endpoints principais (referência)
 - ``GET /api/v1/alvo/processos-convocacao/{uuid}/`` — Proxy do detalhe
 - ``PATCH /api/v1/alvo/processos-convocacao/{uuid}/`` — Proxy da edição
 - ``PATCH /api/v1/alvo/processos-convocacao/{uuid}/passo/`` — Proxy do passo
-- ``GET /api/v1/alvo/processos-concursos/concursos/`` — Proxy da listagem de concursos
+- ``GET /api/v1/alvo/concursos/`` — Proxy da listagem de concursos
 
 Comandos úteis
 --------------
