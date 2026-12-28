@@ -34,3 +34,40 @@ class ProcessosConvocacaoService(AlvoService):
             f"{self.PATH_PROCESSOS}filtros/",
             contexto="Listando filtros de processos de convocação",
         )
+
+    def detalhar(self, uuid: str) -> tuple[int, Any]:
+        """GET em /api/v1/processos-convocacao/<uuid>/."""
+        return self._repassar(
+            "get",
+            f"{self.PATH_PROCESSOS}{uuid}/",
+            contexto=f"Consultando processo de convocação | uuid={uuid}",
+        )
+
+    def criar(self, dados: Any) -> tuple[int, Any]:
+        """POST em /api/v1/processos-convocacao/."""
+        return self._repassar(
+            "post",
+            self.PATH_PROCESSOS,
+            dados=dados,
+            contexto="Criando processo de convocação",
+        )
+
+    def atualizar(self, uuid: str, dados: Any) -> tuple[int, Any]:
+        """PATCH em /api/v1/processos-convocacao/<uuid>/."""
+        return self._repassar(
+            "patch",
+            f"{self.PATH_PROCESSOS}{uuid}/",
+            dados=dados,
+            contexto=f"Atualizando processo de convocação | uuid={uuid}",
+        )
+
+    def atualizar_passo(self, uuid: str, dados: Any) -> tuple[int, Any]:
+        """PATCH em /api/v1/processos-convocacao/<uuid>/passo/."""
+        return self._repassar(
+            "patch",
+            f"{self.PATH_PROCESSOS}{uuid}/passo/",
+            dados=dados,
+            contexto=(
+                f"Atualizando passo do processo de convocação | uuid={uuid}"
+            ),
+        )

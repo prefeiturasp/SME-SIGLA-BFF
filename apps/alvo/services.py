@@ -62,6 +62,7 @@ class AlvoService:
         path: str,
         *,
         params: Any = None,
+        dados: Any = None,
         contexto: str = "",
     ) -> tuple[int, Any]:
         """Chama o microsserviço e devolve o status e o corpo da resposta.
@@ -70,6 +71,7 @@ class AlvoService:
             metodo: Método HTTP (``get``, ``post``...).
             path: Caminho no microsserviço, começando por ``/api/v1/``.
             params: Query params a repassar.
+            dados: Corpo a repassar como JSON.
             contexto: Texto que identifica a operação nos logs.
 
         Returns:
@@ -95,6 +97,8 @@ class AlvoService:
         }
         if params is not None:
             kwargs["params"] = _normalizar_params(params)
+        if dados is not None:
+            kwargs["json"] = dados
 
         logger.info(
             f"{contexto} | method={metodo.upper()} url={url} "
@@ -123,15 +127,15 @@ class AlvoService:
                 f"Erro inesperado ao chamar o {self.NOME_SERVICO}: {exc}"
             ) from exc
 
-        dados = _corpo_json(resposta)
+        corpo = _corpo_json(resposta)
         nivel = logging.ERROR if resposta.status_code >= 400 else logging.INFO
         logger.log(
             nivel,
             f"Resposta do {self.NOME_SERVICO} | "
             f"method={metodo.upper()} url={url} "
             f"status_code={resposta.status_code} "
-            f"data={str(dados)[:200]} "
+            f"data={str(corpo)[:200]} "
             f"headers={mascarar_headers(self.headers)} "
             f"timeout_seconds={self.timeout_seconds}",
         )
-        return resposta.status_code, dados
+        return resposta.status_code, corpo

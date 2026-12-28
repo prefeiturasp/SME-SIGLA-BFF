@@ -228,8 +228,20 @@ microsserviços do ALVO, junto com a `X-API-Key` de serviço de cada um.
 - `GET /api/v1/alvo/processos-convocacao/filtros/`:
   filtros da listagem (proxy para
   `/api/v1/processos-convocacao/filtros/` no MS-ProcessosConvocacao).
+- `POST /api/v1/alvo/processos-convocacao/`:
+  cria um processo de convocação.
+- `GET /api/v1/alvo/processos-convocacao/{uuid}/`:
+  detalhe do processo.
+- `PATCH /api/v1/alvo/processos-convocacao/{uuid}/`:
+  atualização parcial do processo.
+- `PATCH /api/v1/alvo/processos-convocacao/{uuid}/passo/`:
+  atualiza o passo do fluxo de criação.
+- `GET /api/v1/alvo/concursos/`:
+  lista concursos (proxy para `/api/v1/concursos/` no
+  MS-ProcessosConcursos).
 
 As rotas do ALVO seguem o formato `/api/v1/alvo/<microsserviço>/<recurso>/`
+(concursos fica direto em `/api/v1/alvo/concursos/`)
 e repassam todos os query params ao microsserviço.
 
 O parâmetro `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e é
@@ -263,8 +275,16 @@ SPECTACULAR_SETTINGS = {
         {
             "name": "Processos de convocação",
             "description": (
-                "Listagem e filtros de processos de convocação via proxy "
-                "para o MS-ProcessosConvocacao."
+                "Listagem, filtros, detalhe, criação, edição e passo de "
+                "processos de convocação via proxy para o "
+                "MS-ProcessosConvocacao."
+            ),
+        },
+        {
+            "name": "Concursos",
+            "description": (
+                "Listagem de concursos via proxy para o "
+                "MS-ProcessosConcursos."
             ),
         },
     ],

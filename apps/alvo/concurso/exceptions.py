@@ -3,5 +3,5 @@
 from alvo.exceptions import AlvoServiceError
 
 
-class ProcessosConcursosServiceError(AlvoServiceError):
+class ConcursoServiceError(AlvoServiceError):
     """Erro ao chamar o MS-ProcessosConcursos."""
