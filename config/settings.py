@@ -243,11 +243,11 @@ microsserviços do ALVO, junto com a `X-API-Key` de serviço de cada um.
 - `GET /api/v1/alvo/escolha/vagas-escolas/`:
   lista vagas das escolas (proxy para `/api/v1/vagas-escolas/` no
   MS-Escolha).
-- `GET /api/v1/alvo/candidatos/habilitados/` e as variações
+- `GET /api/v1/alvo/habilitados/` e as variações
   `calculados/`, `reposicao/`, `reconvocacao/` e `mandado-judicial/`:
   buscam candidatos (proxy para `/api/v1/habilitados/` no MS-Candidatos).
-- `PATCH /api/v1/alvo/candidatos/habilitados/convocar/` e
-  `PATCH /api/v1/alvo/candidatos/habilitados/desconvocar/`:
+- `PATCH /api/v1/alvo/habilitados/convocar/` e
+  `PATCH /api/v1/alvo/habilitados/desconvocar/`:
   convocam e desconvocam candidatos.
 - `GET /api/v1/alvo/concursos/`:
   lista concursos (proxy para `/api/v1/concursos/` no
