@@ -11,10 +11,12 @@ from locus.servidores.services import ServidoresService
 
 RF = "1234567"
 URL_SERVIDORES = "/api/v1/locus/servidores/"
+URL_OPCOES = f"{URL_SERVIDORES}opcoes/"
 URL_DETALHE = f"{URL_SERVIDORES}{RF}/"
 URL_HISTORICO = f"{URL_SERVIDORES}{RF}/historico-atualizacoes/"
 URL_REATIVAR = f"{URL_SERVIDORES}{RF}/reativar/"
 URL_LOCUS_SERVIDORES = "http://locus.test/api/v1/servidores/"
+URL_LOCUS_OPCOES = f"{URL_LOCUS_SERVIDORES}opcoes/"
 URL_LOCUS_DETALHE = f"{URL_LOCUS_SERVIDORES}{RF}/"
 URL_LOCUS_HISTORICO = f"{URL_LOCUS_SERVIDORES}{RF}/historico-atualizacoes/"
 URL_LOCUS_REATIVAR = f"{URL_LOCUS_DETALHE}reativar/"
@@ -54,6 +56,10 @@ def _mock_resp(mock_http, *, status_code=200, corpo=None, content=None):
 
 def _get_servidores(**params):
     return Client().get(URL_SERVIDORES, params)
+
+
+def _get_opcoes():
+    return Client().get(URL_OPCOES)
 
 
 def _get_detalhe():
@@ -105,6 +111,7 @@ def _aplicar_erro(mock_http, tipo: str, status_code: int = 500) -> None:
     "acao",
     [
         lambda: ServidoresService().listar("ATIVO", {"search": "x"}),
+        lambda: ServidoresService().listar_opcoes(),
         lambda: ServidoresService().buscar_por_rf(RF),
         lambda: ServidoresService().atualizar_por_rf(RF, {"nome": "Ana"}),
         lambda: ServidoresService().listar_historico_atualizacoes(RF),
@@ -115,6 +122,7 @@ def _aplicar_erro(mock_http, tipo: str, status_code: int = 500) -> None:
     ],
     ids=[
         "listar",
+        "listar_opcoes",
         "buscar_por_rf",
         "atualizar_por_rf",
         "listar_historico",
@@ -275,6 +283,21 @@ def test_servidores_lista_ok(
 
 @LOCUS
 @patch(PATCH_GET)
+def test_opcoes_get_ok(mock_get):
+    corpo = {"status": [{"value": "ATIVO", "label": "Ativo"}]}
+    _mock_resp(mock_get, corpo=corpo)
+
+    response = _get_opcoes()
+
+    assert response.status_code == 200
+    assert response.json() == corpo
+    args, kwargs = mock_get.call_args
+    assert args[0] == URL_LOCUS_OPCOES
+    assert kwargs["headers"]["X-API-Key"] == "chave"
+
+
+@LOCUS
+@patch(PATCH_GET)
 def test_detalhe_get_ok(mock_get):
     _mock_resp(mock_get, corpo=SERVIDOR_DETALHE)
 
@@ -419,6 +442,8 @@ def test_reativar_erro_inesperado_no_service(mock_post):
         ("servidores", "http", 500, "Erro"),
         ("servidores", "conn", None, None),
         ("servidores", "runtime", None, "Erro"),
+        ("opcoes", "http", 500, "opções"),
+        ("opcoes", "conn", None, "opções"),
         ("detalhe_get", "conn", None, "consultar servidor"),
         ("detalhe_patch", "timeout", None, "atualizar servidor"),
         ("historico_get", "http", 404, "histórico"),
@@ -434,6 +459,8 @@ def test_reativar_erro_inesperado_no_service(mock_post):
         "servidores_http",
         "servidores_conn",
         "servidores_runtime",
+        "opcoes_http",
+        "opcoes_conn",
         "detalhe_get_conn",
         "detalhe_patch_timeout",
         "historico_get_http",
@@ -460,6 +487,8 @@ def test_proxy_erros_locus_retornam_400(
 
         if endpoint == "servidores":
             response = _get_servidores(status="ATIVO")
+        elif endpoint == "opcoes":
+            response = _get_opcoes()
         elif endpoint == "detalhe_get":
             response = _get_detalhe()
         elif endpoint == "detalhe_patch":
