@@ -24,6 +24,13 @@ def test_devolve_status_e_corpo_do_ms(status_code):
     assert resposta.data == {"uuid": "abc"}
 
 
+def test_204_do_ms_responde_sem_corpo():
+    resposta = _responder(lambda: (204, {}))
+
+    assert resposta.status_code == 204
+    assert resposta.data is None
+
+
 @pytest.mark.parametrize(
     "excecao,detalhe",
     [
