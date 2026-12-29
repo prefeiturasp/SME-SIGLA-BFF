@@ -61,6 +61,7 @@ e do histórico de atualizações para o LOCUS-BACKEND.
 **Para que serve:**
 
 - Expor a rota unificada ``/api/v1/locus/servidores/?status=ATIVO|VACANCIADO``
+- Expor ``GET /api/v1/locus/servidores/opcoes/``
 - Expor o detalhe e o PATCH ``/api/v1/locus/servidores/{rf}/``
 - Expor ``POST /api/v1/locus/servidores/{rf}/reativar/``
 - Expor ``GET``/``POST`` em ``/api/v1/locus/servidores/{rf}/historico-atualizacoes/``
@@ -78,12 +79,12 @@ e do histórico de atualizações para o LOCUS-BACKEND.
    * - ``urls.py``
      - Agrega rotas de servidores
    * - ``servidores/urls.py``
-     - Rotas de listagem, detalhe por RF, reativação e histórico
+     - Rotas de listagem, opções, detalhe por RF, reativação e histórico
    * - ``servidores/views.py``
      - ``ServidoresViewSet`` (``list``, ``retrieve``, ``partial_update``
-       + actions ``reativar`` e ``historico-atualizacoes``)
+       + actions ``opcoes``, ``reativar`` e ``historico-atualizacoes``)
    * - ``servidores/services.py``
-     - ``ServidoresService`` (``listar``, ``buscar_por_rf``,
+     - ``ServidoresService`` (``listar``, ``listar_opcoes``, ``buscar_por_rf``,
        ``atualizar_por_rf``, ``reativar_por_rf``,
        ``listar_historico_atualizacoes``, ``criar_historico_atualizacao``)
    * - ``servidores/exceptions.py``
@@ -287,6 +288,7 @@ API — endpoints principais (referência)
 - ``GET /health`` — Healthcheck
 - ``GET /api/v1/locus/servidores/?status=ATIVO`` — Proxy para servidores ativos no LOCUS
 - ``GET /api/v1/locus/servidores/?status=VACANCIADO`` — Proxy para servidores vacanciados no LOCUS
+- ``GET /api/v1/locus/servidores/opcoes/`` — Proxy das opções dos campos de seleção no LOCUS
 - ``GET /api/v1/locus/servidores/{rf}/`` — Proxy do detalhe do servidor no LOCUS
 - ``PATCH /api/v1/locus/servidores/{rf}/`` — Proxy da atualização parcial no LOCUS
 - ``POST /api/v1/locus/servidores/{rf}/reativar/`` — Proxy da reativação no LOCUS
