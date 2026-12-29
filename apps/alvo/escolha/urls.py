@@ -1,5 +1,10 @@
 """URLs de escolha de vagas do app alvo."""
 
-from django.urls import URLPattern
+from rest_framework.routers import SimpleRouter
 
-urlpatterns: list[URLPattern] = []
+from .views import VagasEscolasViewSet
+
+router = SimpleRouter()
+router.register("vagas-escolas", VagasEscolasViewSet, basename="vagas-escolas")
+
+urlpatterns = router.urls

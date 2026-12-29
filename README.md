@@ -28,6 +28,8 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 - `GET /api/v1/alvo/processos-convocacao/{uuid}/` — detalhe do processo
 - `PATCH /api/v1/alvo/processos-convocacao/{uuid}/` — atualização parcial do processo
 - `PATCH /api/v1/alvo/processos-convocacao/{uuid}/passo/` — atualiza o passo do fluxo de criação
+- `GET`/`POST /api/v1/alvo/processos-convocacao/{uuid}/cargos/` — lista e salva os cargos do processo (a lista enviada substitui a atual)
+- `DELETE /api/v1/alvo/processos-convocacao/{uuid}/cargos/{cargo_uuid}/` — exclui um cargo do processo
 - O corpo de `POST` e `PATCH` é JSON (outro formato responde `415`) e é validado pelo microsserviço
 
 ### Proxy ALVO (concursos)
@@ -37,11 +39,20 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 - `GET /api/v1/alvo/cargos/` e `GET /api/v1/alvo/cargos/autorizacoes-publicadas/`
 - `GET`/`POST /api/v1/alvo/autorizacoes-publicadas/`, `PATCH`/`DELETE .../{uuid}/`
 
+### Proxy ALVO (escolha de vagas)
+- `GET /api/v1/alvo/escolha/vagas-escolas/` — vagas das escolas no MS-Escolha (`processo_uuid`, `cargo_codigo`...)
+
+### Proxy ALVO (candidatos)
+- `GET /api/v1/alvo/candidatos/habilitados/` — candidatos habilitados no MS-Candidatos
+- `GET .../habilitados/calculados/`, `reposicao/`, `reconvocacao/` e `mandado-judicial/` — candidatos por tipo de escolha
+- `PATCH .../habilitados/convocar/` e `desconvocar/` — convoca e desconvoca candidatos
+- Os logs dessas rotas omitem query params e respostas, por conterem dados pessoais
+
 ### Regras comuns do ALVO
 - Formato das rotas do ALVO: `/api/v1/alvo/<microsserviço>/<recurso>/` (concursos fica direto em `/api/v1/alvo/concursos/`)
 - **Todos** os query params são encaminhados
 - O status HTTP e o corpo do microsserviço são repassados, inclusive em erro; falha de conexão ou URL não configurada responde `400`
-- Os demais microsserviços do ALVO (candidatos, importação de arquivos, escolha, agenda, usuários e relatórios) já têm pasta, service e variáveis configurados, ainda sem rotas
+- Os demais microsserviços do ALVO (importação de arquivos, agenda, usuários e relatórios) já têm pasta, service e variáveis configurados, ainda sem rotas
 
 ### Segurança e observabilidade
 - Autenticação JWT (SimpleJWT / `JWTStatelessUserAuthentication`)
@@ -62,8 +73,10 @@ Frontend SIGLA
       +-- /api/v1/locus/servidores/{rf}/
       +-- /api/v1/locus/servidores/{rf}/reativar/
       +-- /api/v1/locus/servidores/{rf}/historico-atualizacoes/
-      +-- /api/v1/alvo/processos-convocacao/[filtros/ | {uuid}/ | {uuid}/passo/]
+      +-- /api/v1/alvo/processos-convocacao/[filtros/ | {uuid}/ | {uuid}/passo/ | {uuid}/cargos/]
       +-- /api/v1/alvo/concursos/
+      +-- /api/v1/alvo/escolha/vagas-escolas/
+      +-- /api/v1/alvo/candidatos/habilitados/
       +-- /api/schema/
       +-- /api/docs/
 ```
@@ -162,6 +175,17 @@ A API fica em `http://localhost:8001`.
 | `PATCH` | `/api/v1/alvo/processos-convocacao/{uuid}/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/{uuid}/` |
 | `PATCH` | `/api/v1/alvo/processos-convocacao/{uuid}/passo/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/{uuid}/passo/` |
 | `GET` | `/api/v1/alvo/concursos/` | MS-ProcessosConcursos `/api/v1/concursos/` |
+| `GET` | `/api/v1/alvo/processos-convocacao/{uuid}/cargos/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/{uuid}/cargos/` |
+| `POST` | `/api/v1/alvo/processos-convocacao/{uuid}/cargos/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/{uuid}/cargos/` |
+| `DELETE` | `/api/v1/alvo/processos-convocacao/{uuid}/cargos/{cargo_uuid}/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/{uuid}/cargos/{cargo_uuid}/` |
+| `GET` | `/api/v1/alvo/escolha/vagas-escolas/` | MS-Escolha `/api/v1/vagas-escolas/` |
+| `GET` | `/api/v1/alvo/candidatos/habilitados/` | MS-Candidatos `/api/v1/habilitados/` |
+| `GET` | `/api/v1/alvo/candidatos/habilitados/calculados/` | MS-Candidatos `/api/v1/habilitados/calculados/` |
+| `GET` | `/api/v1/alvo/candidatos/habilitados/reposicao/` | MS-Candidatos `/api/v1/habilitados/reposicao/` |
+| `GET` | `/api/v1/alvo/candidatos/habilitados/reconvocacao/` | MS-Candidatos `/api/v1/habilitados/reconvocacao/` |
+| `GET` | `/api/v1/alvo/candidatos/habilitados/mandado-judicial/` | MS-Candidatos `/api/v1/habilitados/mandado-judicial/` |
+| `PATCH` | `/api/v1/alvo/candidatos/habilitados/convocar/` | MS-Candidatos `/api/v1/habilitados/convocar/` |
+| `PATCH` | `/api/v1/alvo/candidatos/habilitados/desconvocar/` | MS-Candidatos `/api/v1/habilitados/desconvocar/` |
 | `GET` | `/api/schema/` | — |
 | `GET` | `/api/docs/` | — |
 
@@ -192,7 +216,9 @@ SME-SIGLA-BFF/
 │       ├── views.py          # responder_do_ms: resposta e erros do proxy
 │       ├── processos_convocacao/   # listagem, filtros, detalhe e escrita
 │       ├── concurso/    # listagem de concursos
-│       └── candidatos/, importa_arquivos/, escolha/, agenda/,
+│       ├── candidatos/   # candidatos habilitados
+│       ├── escolha/      # vagas das escolas
+│       └── importa_arquivos/, agenda/,
 │           admin_usuarios/, relatorios/  # estrutura inicial
 ├── config/                   # settings, urls, wsgi
 ├── docs/                     # documentação Sphinx

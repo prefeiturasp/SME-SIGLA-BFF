@@ -37,6 +37,10 @@ class AlvoService:
 
     Cada subclasse aponta para um microsserviço informando os nomes dos
     settings com a URL base e a API key, e a exceção que deve levantar.
+
+    Com ``REGISTRAR_DADOS = False``, os logs omitem os query params, o corpo
+    das respostas de sucesso e o texto das falhas de conexão, que inclui a
+    URL com a query. Use nos microsserviços que trafegam dados pessoais.
     """
 
     NOME_SERVICO = ""
@@ -44,6 +48,7 @@ class AlvoService:
     CONFIG_API_KEY = ""
     erro: type[AlvoServiceError] = AlvoServiceError
     TIMEOUT_SEGUNDOS = 30
+    REGISTRAR_DADOS = True
 
     def __init__(self) -> None:
         """Lê do settings a URL base e a API key do microsserviço."""
@@ -55,6 +60,10 @@ class AlvoService:
                 settings, self.CONFIG_API_KEY, ""
             ),
         }
+
+    def _descrever_falha(self, exc: Exception) -> str:
+        """Descreve a falha para o log, só com o tipo se houver sigilo."""
+        return str(exc) if self.REGISTRAR_DADOS else type(exc).__name__
 
     def _repassar(
         self,
@@ -100,41 +109,49 @@ class AlvoService:
         if dados is not None:
             kwargs["json"] = dados
 
+        params_log = kwargs.get("params") if self.REGISTRAR_DADOS else "***"
         logger.info(
             f"{contexto} | method={metodo.upper()} url={url} "
-            f"params={kwargs.get('params')} "
+            f"params={params_log} "
             f"headers={mascarar_headers(self.headers)} "
             f"timeout_seconds={self.timeout_seconds}"
         )
         try:
             resposta = getattr(http_client, metodo.lower())(url, **kwargs)
         except requests.RequestException as exc:
-            logger.exception(
+            falha = self._descrever_falha(exc)
+            logger.error(
                 f"Erro de conexão com o {self.NOME_SERVICO} | "
-                f"erro={exc} headers={mascarar_headers(self.headers)} "
-                f"timeout_seconds={self.timeout_seconds}"
+                f"erro={falha} headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}",
+                exc_info=self.REGISTRAR_DADOS,
             )
             raise self.erro(
-                f"Falha ao conectar no {self.NOME_SERVICO}: {exc}"
-            ) from exc
+                f"Falha ao conectar no {self.NOME_SERVICO}: {falha}"
+            ) from (exc if self.REGISTRAR_DADOS else None)
         except Exception as exc:
-            logger.exception(
+            falha = self._descrever_falha(exc)
+            logger.error(
                 f"Erro inesperado ao chamar o {self.NOME_SERVICO} | "
-                f"erro={exc} headers={mascarar_headers(self.headers)} "
-                f"timeout_seconds={self.timeout_seconds}"
+                f"erro={falha} headers={mascarar_headers(self.headers)} "
+                f"timeout_seconds={self.timeout_seconds}",
+                exc_info=self.REGISTRAR_DADOS,
             )
             raise self.erro(
-                f"Erro inesperado ao chamar o {self.NOME_SERVICO}: {exc}"
-            ) from exc
+                f"Erro inesperado ao chamar o {self.NOME_SERVICO}: {falha}"
+            ) from (exc if self.REGISTRAR_DADOS else None)
 
         corpo = _corpo_json(resposta)
-        nivel = logging.ERROR if resposta.status_code >= 400 else logging.INFO
+        falhou = resposta.status_code >= 400
+        nivel = logging.ERROR if falhou else logging.INFO
+        exibe_corpo = self.REGISTRAR_DADOS or falhou
+        corpo_log = str(corpo)[:200] if exibe_corpo else "***"
         logger.log(
             nivel,
             f"Resposta do {self.NOME_SERVICO} | "
             f"method={metodo.upper()} url={url} "
             f"status_code={resposta.status_code} "
-            f"data={str(corpo)[:200]} "
+            f"data={corpo_log} "
             f"headers={mascarar_headers(self.headers)} "
             f"timeout_seconds={self.timeout_seconds}",
         )
