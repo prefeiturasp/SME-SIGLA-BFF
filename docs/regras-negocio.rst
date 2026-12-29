@@ -192,19 +192,19 @@ O ``<microsserviço>`` é o ``MS_PATH`` do serviço sem o prefixo ``ms-`` e o
 
    * - Endpoint do BFF
      - Caminho no microsserviço
-   * - ``GET /api/v1/alvo/candidatos/habilitados/``
+   * - ``GET /api/v1/alvo/habilitados/``
      - ``GET /api/v1/habilitados/``
-   * - ``GET /api/v1/alvo/candidatos/habilitados/calculados/``
+   * - ``GET /api/v1/alvo/habilitados/calculados/``
      - ``GET /api/v1/habilitados/calculados/``
-   * - ``GET /api/v1/alvo/candidatos/habilitados/reposicao/``
+   * - ``GET /api/v1/alvo/habilitados/reposicao/``
      - ``GET /api/v1/habilitados/reposicao/``
-   * - ``GET /api/v1/alvo/candidatos/habilitados/reconvocacao/``
+   * - ``GET /api/v1/alvo/habilitados/reconvocacao/``
      - ``GET /api/v1/habilitados/reconvocacao/``
-   * - ``GET /api/v1/alvo/candidatos/habilitados/mandado-judicial/``
+   * - ``GET /api/v1/alvo/habilitados/mandado-judicial/``
      - ``GET /api/v1/habilitados/mandado-judicial/``
-   * - ``PATCH /api/v1/alvo/candidatos/habilitados/convocar/``
+   * - ``PATCH /api/v1/alvo/habilitados/convocar/``
      - ``PATCH /api/v1/habilitados/convocar/``
-   * - ``PATCH /api/v1/alvo/candidatos/habilitados/desconvocar/``
+   * - ``PATCH /api/v1/alvo/habilitados/desconvocar/``
      - ``PATCH /api/v1/habilitados/desconvocar/``
 
 Regras aplicadas pelo BFF:

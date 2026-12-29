@@ -28,7 +28,7 @@ MICROSSERVICOS = [
     ),
     (
         "candidatos",
-        "candidatos",
+        "",
         "CandidatosService",
         "CandidatosServiceError",
         "CANDIDATOS",
@@ -120,16 +120,16 @@ def test_settings_declara_url_e_api_key(
     assert isinstance(api_key, str)
 
 
-def test_urls_do_alvo_montam_um_prefixo_por_microsservico():
-    montados = {
-        str(rota.pattern): rota.urlconf_name.__name__
+def test_urls_do_alvo_montam_cada_microsservico_no_seu_prefixo():
+    montados = [
+        (str(rota.pattern), rota.urlconf_name.__name__)
         for rota in alvo_urls.urlpatterns
-    }
+    ]
 
-    assert montados == {
-        f"alvo/{prefixo}/".replace("//", "/"): f"alvo.{pasta}.urls"
+    assert sorted(montados) == sorted(
+        (f"alvo/{prefixo}/".replace("//", "/"), f"alvo.{pasta}.urls")
         for pasta, prefixo, *_ in MICROSSERVICOS
-    }
+    )
 
 
 def test_rotas_do_alvo_ficam_sob_api_v1():

@@ -9,7 +9,7 @@ import requests
 from django.test import Client, override_settings
 from drf_spectacular.generators import SchemaGenerator
 
-BASE = "/api/v1/alvo/candidatos/habilitados/"
+BASE = "/api/v1/alvo/habilitados/"
 BASE_MS = "http://candidatos.test/api/v1/habilitados/"
 UUID_CONCURSO = "6a1b2c3d-4e5f-4a6b-8c9d-0e1f2a3b4c5d"
 UUID_PROCESSO = "3f1c2a9e-8b7d-4c6e-9f10-2a3b4c5d6e7f"

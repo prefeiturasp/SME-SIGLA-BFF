@@ -1,4 +1,4 @@
-"""URLs agregadoras do app alvo (um prefixo por microsserviço)."""
+"""URLs agregadoras do app alvo (um include por microsserviço)."""
 
 from django.urls import include, path
 
@@ -11,7 +11,7 @@ urlpatterns = [
         "alvo/",
         include("alvo.concurso.urls"),
     ),
-    path("alvo/candidatos/", include("alvo.candidatos.urls")),
+    path("alvo/", include("alvo.candidatos.urls")),
     path("alvo/importa-arquivos/", include("alvo.importa_arquivos.urls")),
     path("alvo/escolha/", include("alvo.escolha.urls")),
     path("alvo/agenda/", include("alvo.agenda.urls")),

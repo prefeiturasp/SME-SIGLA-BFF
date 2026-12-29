@@ -115,7 +115,7 @@ do ALVO. Há uma subpasta por microsserviço, montada em
 - Expor ``/api/v1/alvo/processos-convocacao/`` (listagem, filtros,
   criação, detalhe, edição, passo e cargos)
 - Expor ``GET /api/v1/alvo/escolha/vagas-escolas/``
-- Expor ``/api/v1/alvo/candidatos/habilitados/`` (buscas, convocar e
+- Expor ``/api/v1/alvo/habilitados/`` (buscas, convocar e
   desconvocar)
 - Expor ``GET /api/v1/alvo/concursos/``
 - Repassar todos os query params e devolver o status e o corpo do
@@ -178,7 +178,7 @@ do ALVO. Há uma subpasta por microsserviço, montada em
      - ``CONCURSOS_API_URL``/``_API_KEY``
    * - MS-Candidatos
      - ``candidatos``
-     - ``alvo/candidatos/``
+     - ``alvo/``
      - ``CANDIDATOS_API_URL``/``_API_KEY``
    * - MS-ImportaArquivos
      - ``importa_arquivos``

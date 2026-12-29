@@ -43,7 +43,7 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 - `GET /api/v1/alvo/escolha/vagas-escolas/` — vagas das escolas no MS-Escolha (`processo_uuid`, `cargo_codigo`...)
 
 ### Proxy ALVO (candidatos)
-- `GET /api/v1/alvo/candidatos/habilitados/` — candidatos habilitados no MS-Candidatos
+- `GET /api/v1/alvo/habilitados/` — candidatos habilitados no MS-Candidatos
 - `GET .../habilitados/calculados/`, `reposicao/`, `reconvocacao/` e `mandado-judicial/` — candidatos por tipo de escolha
 - `PATCH .../habilitados/convocar/` e `desconvocar/` — convoca e desconvoca candidatos
 - Os logs dessas rotas omitem query params e respostas, por conterem dados pessoais
@@ -76,7 +76,7 @@ Frontend SIGLA
       +-- /api/v1/alvo/processos-convocacao/[filtros/ | {uuid}/ | {uuid}/passo/ | {uuid}/cargos/]
       +-- /api/v1/alvo/concursos/
       +-- /api/v1/alvo/escolha/vagas-escolas/
-      +-- /api/v1/alvo/candidatos/habilitados/
+      +-- /api/v1/alvo/habilitados/
       +-- /api/schema/
       +-- /api/docs/
 ```
@@ -179,13 +179,13 @@ A API fica em `http://localhost:8001`.
 | `POST` | `/api/v1/alvo/processos-convocacao/{uuid}/cargos/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/{uuid}/cargos/` |
 | `DELETE` | `/api/v1/alvo/processos-convocacao/{uuid}/cargos/{cargo_uuid}/` | MS-ProcessosConvocacao `/api/v1/processos-convocacao/{uuid}/cargos/{cargo_uuid}/` |
 | `GET` | `/api/v1/alvo/escolha/vagas-escolas/` | MS-Escolha `/api/v1/vagas-escolas/` |
-| `GET` | `/api/v1/alvo/candidatos/habilitados/` | MS-Candidatos `/api/v1/habilitados/` |
-| `GET` | `/api/v1/alvo/candidatos/habilitados/calculados/` | MS-Candidatos `/api/v1/habilitados/calculados/` |
-| `GET` | `/api/v1/alvo/candidatos/habilitados/reposicao/` | MS-Candidatos `/api/v1/habilitados/reposicao/` |
-| `GET` | `/api/v1/alvo/candidatos/habilitados/reconvocacao/` | MS-Candidatos `/api/v1/habilitados/reconvocacao/` |
-| `GET` | `/api/v1/alvo/candidatos/habilitados/mandado-judicial/` | MS-Candidatos `/api/v1/habilitados/mandado-judicial/` |
-| `PATCH` | `/api/v1/alvo/candidatos/habilitados/convocar/` | MS-Candidatos `/api/v1/habilitados/convocar/` |
-| `PATCH` | `/api/v1/alvo/candidatos/habilitados/desconvocar/` | MS-Candidatos `/api/v1/habilitados/desconvocar/` |
+| `GET` | `/api/v1/alvo/habilitados/` | MS-Candidatos `/api/v1/habilitados/` |
+| `GET` | `/api/v1/alvo/habilitados/calculados/` | MS-Candidatos `/api/v1/habilitados/calculados/` |
+| `GET` | `/api/v1/alvo/habilitados/reposicao/` | MS-Candidatos `/api/v1/habilitados/reposicao/` |
+| `GET` | `/api/v1/alvo/habilitados/reconvocacao/` | MS-Candidatos `/api/v1/habilitados/reconvocacao/` |
+| `GET` | `/api/v1/alvo/habilitados/mandado-judicial/` | MS-Candidatos `/api/v1/habilitados/mandado-judicial/` |
+| `PATCH` | `/api/v1/alvo/habilitados/convocar/` | MS-Candidatos `/api/v1/habilitados/convocar/` |
+| `PATCH` | `/api/v1/alvo/habilitados/desconvocar/` | MS-Candidatos `/api/v1/habilitados/desconvocar/` |
 | `GET` | `/api/schema/` | — |
 | `GET` | `/api/docs/` | — |
 
