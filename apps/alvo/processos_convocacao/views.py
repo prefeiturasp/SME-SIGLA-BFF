@@ -6,6 +6,7 @@ from typing import Any
 
 from alvo.processos_convocacao.serializers import (
     AtualizacaoProcessoConvocacaoSerializer,
+    CargosDoProcessoSerializer,
     CriacaoProcessoConvocacaoSerializer,
     PassoProcessoConvocacaoSerializer,
 )
@@ -75,6 +76,12 @@ PARAMETRO_UUID = OpenApiParameter(
     OpenApiTypes.UUID,
     OpenApiParameter.PATH,
     description="UUID do processo de convocação.",
+)
+PARAMETRO_CARGO_UUID = OpenApiParameter(
+    "cargo_uuid",
+    OpenApiTypes.UUID,
+    OpenApiParameter.PATH,
+    description="UUID do vínculo entre o cargo e o processo.",
 )
 
 CORPO_DO_MS = OpenApiResponse(
@@ -261,4 +268,98 @@ class ProcessosConvocacaoViewSet(viewsets.ViewSet):
         return _responder(
             lambda: ProcessosConvocacaoService().atualizar_passo(uuid, dados),
             "atualizar o passo do processo de convocação",
+        )
+
+    @extend_schema(
+        tags=[TAG_PROCESSOS_CONVOCACAO],
+        summary="Lista os cargos de um processo de convocação",
+        description=(
+            "Repassa ao MS-ProcessosConvocacao em "
+            "`GET /api/v1/processos-convocacao/{uuid}/cargos/`."
+        ),
+        operation_id="alvo_processos_convocacao_listar_cargos",
+        parameters=[PARAMETRO_UUID],
+        responses={**RESPOSTAS_PROXY, 404: NAO_ENCONTRADO},
+    )
+    @action(detail=True, methods=["get"], url_path="cargos")
+    def cargos(self, request: Request, uuid: str) -> Response:
+        """Repassa a listagem de cargos do processo ao MS."""
+        logger.info(
+            f"Listando cargos do processo | path={request.path} "
+            f"uuid={uuid} user={request.user}"
+        )
+        return _responder(
+            lambda: ProcessosConvocacaoService().listar_cargos(uuid),
+            "listar cargos do processo de convocação",
+        )
+
+    @extend_schema(
+        tags=[TAG_PROCESSOS_CONVOCACAO],
+        summary="Salva os cargos de um processo de convocação",
+        description=(
+            "Repassa o corpo ao MS-ProcessosConvocacao em "
+            "`POST /api/v1/processos-convocacao/{uuid}/cargos/`. A lista "
+            "substitui os cargos atuais do processo."
+        ),
+        operation_id="alvo_processos_convocacao_salvar_cargos",
+        parameters=[PARAMETRO_UUID],
+        request=CargosDoProcessoSerializer,
+        responses={
+            **RESPOSTAS_PROXY,
+            207: OpenApiResponse(
+                OpenApiTypes.OBJECT,
+                description="Parte dos cargos não pôde ser processada.",
+            ),
+            404: NAO_ENCONTRADO,
+        },
+    )
+    @cargos.mapping.post
+    def salvar_cargos(self, request: Request, uuid: str) -> Response:
+        """Repassa a substituição dos cargos do processo ao MS."""
+        logger.info(
+            f"Salvando cargos do processo | path={request.path} "
+            f"uuid={uuid} user={request.user}"
+        )
+        dados = request.data
+        return _responder(
+            lambda: ProcessosConvocacaoService().salvar_cargos(uuid, dados),
+            "salvar cargos do processo de convocação",
+        )
+
+    @extend_schema(
+        tags=[TAG_PROCESSOS_CONVOCACAO],
+        summary="Exclui um cargo de um processo de convocação",
+        description=(
+            "Repassa ao MS-ProcessosConvocacao em `DELETE "
+            "/api/v1/processos-convocacao/{uuid}/cargos/{cargo_uuid}/`."
+        ),
+        operation_id="alvo_processos_convocacao_excluir_cargo",
+        parameters=[PARAMETRO_UUID, PARAMETRO_CARGO_UUID],
+        responses={
+            204: OpenApiResponse(description="Cargo excluído."),
+            **RESPOSTAS_ERRO,
+            404: OpenApiResponse(
+                OpenApiTypes.OBJECT,
+                description="Processo ou cargo não encontrado.",
+            ),
+        },
+    )
+    @action(
+        detail=True,
+        methods=["delete"],
+        url_path=f"cargos/(?P<cargo_uuid>{REGEX_UUID})",
+    )
+    def excluir_cargo(
+        self, request: Request, uuid: str, cargo_uuid: str
+    ) -> Response:
+        """Repassa a exclusão de um cargo do processo ao MS."""
+        logger.info(
+            f"Excluindo cargo do processo | path={request.path} "
+            f"uuid={uuid} cargo_uuid={cargo_uuid} user={request.user}"
+        )
+        return _responder(
+            lambda: ProcessosConvocacaoService().excluir_cargo(
+                uuid, cargo_uuid
+            ),
+            "excluir cargo do processo de convocação",
         )

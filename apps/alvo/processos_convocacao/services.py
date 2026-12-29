@@ -71,3 +71,31 @@ class ProcessosConvocacaoService(AlvoService):
                 f"Atualizando passo do processo de convocação | uuid={uuid}"
             ),
         )
+
+    def listar_cargos(self, uuid: str) -> tuple[int, Any]:
+        """GET em /api/v1/processos-convocacao/<uuid>/cargos/."""
+        return self._repassar(
+            "get",
+            f"{self.PATH_PROCESSOS}{uuid}/cargos/",
+            contexto=f"Listando cargos do processo | uuid={uuid}",
+        )
+
+    def salvar_cargos(self, uuid: str, dados: Any) -> tuple[int, Any]:
+        """POST em /api/v1/processos-convocacao/<uuid>/cargos/."""
+        return self._repassar(
+            "post",
+            f"{self.PATH_PROCESSOS}{uuid}/cargos/",
+            dados=dados,
+            contexto=f"Salvando cargos do processo | uuid={uuid}",
+        )
+
+    def excluir_cargo(self, uuid: str, cargo_uuid: str) -> tuple[int, Any]:
+        """DELETE em /api/v1/processos-convocacao/<uuid>/cargos/<cargo>/."""
+        return self._repassar(
+            "delete",
+            f"{self.PATH_PROCESSOS}{uuid}/cargos/{cargo_uuid}/",
+            contexto=(
+                f"Excluindo cargo do processo | uuid={uuid} "
+                f"cargo_uuid={cargo_uuid}"
+            ),
+        )

@@ -49,3 +49,53 @@ class PassoProcessoConvocacaoSerializer(serializers.Serializer):
     passo = serializers.IntegerField(
         min_value=1, max_value=4, help_text="Etapa de 1 a 4."
     )
+
+
+class CargoDoProcessoSerializer(serializers.Serializer):
+    """Cargo a criar ou a atualizar no processo."""
+
+    uuid = serializers.UUIDField(
+        required=False,
+        allow_null=True,
+        help_text="UUID do vínculo existente; omita para criar um novo.",
+    )
+    cargo_uuid = serializers.UUIDField(help_text="UUID do cargo.")
+    cargo_nome = serializers.CharField(help_text="Nome do cargo.")
+    cargo_codigo = serializers.IntegerField(
+        required=False, help_text="Código do cargo."
+    )
+    vagas = serializers.IntegerField(
+        required=False, help_text="Total de vagas do cargo."
+    )
+    candidatos_geral = serializers.IntegerField(
+        required=False, help_text="Candidatos da lista geral."
+    )
+    candidatos_pcd = serializers.IntegerField(
+        required=False, help_text="Candidatos da lista PCD."
+    )
+    candidatos_nna = serializers.IntegerField(
+        required=False, help_text="Candidatos da lista NNA."
+    )
+    total_candidatos = serializers.IntegerField(
+        required=False, help_text="Total de candidatos do cargo."
+    )
+    candidatos_uuids = serializers.ListField(
+        child=serializers.CharField(),
+        required=False,
+        help_text="UUIDs dos candidatos convocados para o cargo.",
+    )
+
+
+class CargosDoProcessoSerializer(serializers.Serializer):
+    """Lista completa de cargos do processo e percentuais de reserva."""
+
+    porcentagem_nna = serializers.FloatField(
+        required=False, help_text="Fração reservada a NNA, de 0 a 1."
+    )
+    porcentagem_pcd = serializers.FloatField(
+        required=False, help_text="Fração reservada a PCD, de 0 a 1."
+    )
+    cargos = CargoDoProcessoSerializer(
+        many=True,
+        help_text="Cargos do processo; os que não vierem são removidos.",
+    )

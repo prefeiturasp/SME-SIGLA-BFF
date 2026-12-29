@@ -113,7 +113,10 @@ do ALVO. Há uma subpasta por microsserviço, montada em
 **Para que serve:**
 
 - Expor ``/api/v1/alvo/processos-convocacao/`` (listagem, filtros,
-  criação, detalhe, edição e passo)
+  criação, detalhe, edição, passo e cargos)
+- Expor ``GET /api/v1/alvo/escolha/vagas-escolas/``
+- Expor ``/api/v1/alvo/candidatos/habilitados/`` (buscas, convocar e
+  desconvocar)
 - Expor ``GET /api/v1/alvo/concursos/``
 - Repassar todos os query params e devolver o status e o corpo do
   microsserviço
@@ -142,12 +145,17 @@ do ALVO. Há uma subpasta por microsserviço, montada em
      - ``exceptions.py``, ``services.py``, ``urls.py`` e ``views.py``
    * - ``processos_convocacao/views.py``
      - ``ProcessosConvocacaoViewSet`` (``list``, ``retrieve``, ``create``,
-       ``partial_update`` + actions ``filtros`` e ``passo``; lookup por
-       ``uuid``)
+       ``partial_update`` + actions ``filtros``, ``passo`` e ``cargos``;
+       lookup por ``uuid``)
    * - ``processos_convocacao/serializers.py``
      - Corpos das escritas, só para o OpenAPI
    * - ``concurso/views.py``
      - ``ConcursosViewSet`` (``list``)
+   * - ``escolha/views.py``
+     - ``VagasEscolasViewSet`` (``list``)
+   * - ``candidatos/views.py``
+     - ``HabilitadosViewSet`` (``list`` + buscas por tipo de escolha,
+       ``convocar`` e ``desconvocar``)
    * - ``tests/``
      - Testes da base, da estrutura, de concursos e de processos de
        convocação

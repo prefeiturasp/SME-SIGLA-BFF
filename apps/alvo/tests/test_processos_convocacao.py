@@ -232,6 +232,11 @@ URL_DETALHE = f"{URL_LISTA}{UUID_PROCESSO}/"
 URL_PASSO = f"{URL_DETALHE}passo/"
 URL_MS_DETALHE = f"{URL_MS_LISTA}{UUID_PROCESSO}/"
 URL_MS_PASSO = f"{URL_MS_DETALHE}passo/"
+UUID_CARGO = "9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a"
+URL_CARGOS = f"{URL_DETALHE}cargos/"
+URL_MS_CARGOS = f"{URL_MS_DETALHE}cargos/"
+URL_CARGO = f"{URL_CARGOS}{UUID_CARGO}/"
+URL_MS_CARGO = f"{URL_MS_CARGOS}{UUID_CARGO}/"
 
 PROCESSO = {"uuid": UUID_PROCESSO, "descricao": "Convocação 1", "passo": 1}
 NOVO_PROCESSO = {
@@ -241,6 +246,12 @@ NOVO_PROCESSO = {
     "descricao": "Convocação 1",
     "data_convocacao": "2026-12-23T10:00:00-03:00",
     "data_corte_vagas": "2026-12-20T10:00:00-03:00",
+}
+
+NOVOS_CARGOS = {
+    "porcentagem_nna": 0.2,
+    "porcentagem_pcd": 0.05,
+    "cargos": [{"cargo_nome": "Professor", "cargo_codigo": 3310, "vagas": 10}],
 }
 
 # nome, método HTTP, URL no BFF, URL no MS, corpo enviado, status de sucesso
@@ -256,6 +267,8 @@ OPERACOES = [
         200,
     ),
     ("atualizar_passo", "patch", URL_PASSO, URL_MS_PASSO, {"passo": 2}, 200),
+    ("listar_cargos", "get", URL_CARGOS, URL_MS_CARGOS, None, 200),
+    ("salvar_cargos", "post", URL_CARGOS, URL_MS_CARGOS, NOVOS_CARGOS, 200),
 ]
 IDS_OPERACOES = [nome for nome, *_ in OPERACOES]
 ACOES = {
@@ -263,6 +276,8 @@ ACOES = {
     "criar": "criar processo de convocação",
     "atualizar": "atualizar processo de convocação",
     "atualizar_passo": "atualizar o passo do processo de convocação",
+    "listar_cargos": "listar cargos do processo de convocação",
+    "salvar_cargos": "salvar cargos do processo de convocação",
 }
 
 
@@ -382,8 +397,13 @@ def test_operacao_sem_url_do_ms_retorna_400(
 @CONVOCACAO
 @pytest.mark.parametrize(
     "metodo,url",
-    [("post", URL_LISTA), ("patch", URL_DETALHE), ("patch", URL_PASSO)],
-    ids=["criar", "atualizar", "atualizar_passo"],
+    [
+        ("post", URL_LISTA),
+        ("patch", URL_DETALHE),
+        ("patch", URL_PASSO),
+        ("post", URL_CARGOS),
+    ],
+    ids=["criar", "atualizar", "atualizar_passo", "salvar_cargos"],
 )
 @pytest.mark.parametrize(
     "content_type,corpo,status_code",
@@ -433,8 +453,22 @@ def test_detalhe_com_identificador_que_nao_e_uuid_retorna_404(mock_get):
             "patch",
             "alvo_processos_convocacao_atualizar_passo",
         ),
+        (
+            f"{URL_LISTA}{{uuid}}/cargos/",
+            "get",
+            "alvo_processos_convocacao_listar_cargos",
+        ),
+        (
+            f"{URL_LISTA}{{uuid}}/cargos/",
+            "post",
+            "alvo_processos_convocacao_salvar_cargos",
+        ),
+        (
+            f"{URL_LISTA}{{uuid}}/cargos/{{cargo_uuid}}/",
+            "delete",
+            "alvo_processos_convocacao_excluir_cargo",
+        ),
     ],
-    ids=IDS_OPERACOES[1:2] + IDS_OPERACOES[:1] + IDS_OPERACOES[2:],
 )
 def test_schema_documenta_escrita_e_detalhe(caminho, metodo, operation_id):
     schema = SchemaGenerator().get_schema(request=None, public=True)
@@ -443,7 +477,7 @@ def test_schema_documenta_escrita_e_detalhe(caminho, metodo, operation_id):
 
     assert operacao["operationId"] == operation_id
     assert operacao["tags"] == ["Processos de convocação"]
-    assert ("requestBody" in operacao) is (metodo != "get")
+    assert ("requestBody" in operacao) is (metodo in {"post", "patch"})
 
 
 def test_schema_da_edicao_nao_oferece_o_passo():
@@ -457,3 +491,66 @@ def test_schema_da_edicao_nao_oferece_o_passo():
 
     assert "descricao" in campos
     assert "passo" not in campos
+
+
+@CONVOCACAO
+@patch("alvo.services.http_client.post")
+def test_salvar_cargos_repassa_207_do_ms(mock_post):
+    corpo = {"success": True, "cargos": [], "erros": [{"cargo": "X"}]}
+    _mock_resp(mock_post, status_code=207, corpo=corpo)
+
+    response = _chamar("post", URL_CARGOS, NOVOS_CARGOS)
+
+    assert response.status_code == 207
+    assert response.json() == corpo
+
+
+@CONVOCACAO
+@patch("alvo.services.http_client.delete")
+def test_excluir_cargo_repassa_ao_ms_e_responde_204_sem_corpo(mock_delete):
+    _mock_resp(mock_delete, status_code=204).content = b""
+
+    response = Client().delete(URL_CARGO)
+
+    assert response.status_code == 204
+    assert response.content == b""
+    args, kwargs = mock_delete.call_args
+    assert args[0] == URL_MS_CARGO
+    assert kwargs["headers"]["X-API-Key"] == "chave-convocacao"
+
+
+@CONVOCACAO
+@patch("alvo.services.http_client.delete")
+def test_excluir_cargo_repassa_erro_do_ms(mock_delete):
+    corpo = {"error": "Cargo não encontrado para este processo"}
+    _mock_resp(mock_delete, status_code=404, corpo=corpo)
+
+    response = Client().delete(URL_CARGO)
+
+    assert response.status_code == 404
+    assert response.json() == corpo
+
+
+@CONVOCACAO
+@patch("alvo.services.http_client.delete")
+def test_excluir_cargo_com_falha_de_conexao_retorna_400(mock_delete):
+    mock_delete.side_effect = requests.ConnectionError("offline")
+
+    response = Client().delete(URL_CARGO)
+
+    assert response.status_code == 400
+    assert response.json() == {
+        "detail": (
+            "Erro ao excluir cargo do processo de convocação no "
+            "MS-ProcessosConvocacao"
+        )
+    }
+
+
+@CONVOCACAO
+@patch("alvo.services.http_client.delete")
+def test_excluir_cargo_com_identificador_invalido_retorna_404(mock_delete):
+    response = Client().delete(f"{URL_CARGOS}123/")
+
+    assert response.status_code == 404
+    mock_delete.assert_not_called()

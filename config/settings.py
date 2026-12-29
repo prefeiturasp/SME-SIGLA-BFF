@@ -236,6 +236,19 @@ microsserviços do ALVO, junto com a `X-API-Key` de serviço de cada um.
   atualização parcial do processo.
 - `PATCH /api/v1/alvo/processos-convocacao/{uuid}/passo/`:
   atualiza o passo do fluxo de criação.
+- `GET` e `POST /api/v1/alvo/processos-convocacao/{uuid}/cargos/`:
+  lista e salva os cargos do processo.
+- `DELETE /api/v1/alvo/processos-convocacao/{uuid}/cargos/{cargo_uuid}/`:
+  exclui um cargo do processo.
+- `GET /api/v1/alvo/escolha/vagas-escolas/`:
+  lista vagas das escolas (proxy para `/api/v1/vagas-escolas/` no
+  MS-Escolha).
+- `GET /api/v1/alvo/candidatos/habilitados/` e as variações
+  `calculados/`, `reposicao/`, `reconvocacao/` e `mandado-judicial/`:
+  buscam candidatos (proxy para `/api/v1/habilitados/` no MS-Candidatos).
+- `PATCH /api/v1/alvo/candidatos/habilitados/convocar/` e
+  `PATCH /api/v1/alvo/candidatos/habilitados/desconvocar/`:
+  convocam e desconvocam candidatos.
 - `GET /api/v1/alvo/concursos/`:
   lista concursos (proxy para `/api/v1/concursos/` no
   MS-ProcessosConcursos).
@@ -275,8 +288,8 @@ SPECTACULAR_SETTINGS = {
         {
             "name": "Processos de convocação",
             "description": (
-                "Listagem, filtros, detalhe, criação, edição e passo de "
-                "processos de convocação via proxy para o "
+                "Listagem, filtros, detalhe, criação, edição, passo e "
+                "cargos de processos de convocação via proxy para o "
                 "MS-ProcessosConvocacao."
             ),
         },
@@ -285,6 +298,17 @@ SPECTACULAR_SETTINGS = {
             "description": (
                 "Listagem de concursos via proxy para o "
                 "MS-ProcessosConcursos."
+            ),
+        },
+        {
+            "name": "Escolha de vagas",
+            "description": "Vagas das escolas via proxy para o MS-Escolha.",
+        },
+        {
+            "name": "Candidatos habilitados",
+            "description": (
+                "Busca, convocação e desconvocação de candidatos via proxy "
+                "para o MS-Candidatos."
             ),
         },
     ],

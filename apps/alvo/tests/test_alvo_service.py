@@ -1,6 +1,7 @@
 """Testes da base de proxy para os microsserviços do ALVO."""
 
 import json
+import logging
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -40,6 +41,19 @@ class ServicoTeste(AlvoService):
         return self._repassar(
             "post", PATH_RECURSO, dados=dados, contexto="Criando recurso"
         )
+
+
+class ServicoSigilosoTeste(ServicoTeste):
+    REGISTRAR_DADOS = False
+
+
+@pytest.fixture
+def log_alvo(caplog):
+    """Captura o logger alvo, que não propaga para o root."""
+    logger = logging.getLogger("alvo")
+    logger.addHandler(caplog.handler)
+    yield caplog
+    logger.removeHandler(caplog.handler)
 
 
 def _mock_resp(mock_http, *, status_code=200, corpo=None, content=None):
@@ -200,3 +214,61 @@ def test_envia_dados_como_json(mock_post, dados):
     args, kwargs = mock_post.call_args
     assert args[0] == URL_RECURSO
     assert kwargs["json"] == dados
+
+
+@COM_MS
+@pytest.mark.parametrize(
+    "servico,registra",
+    [(ServicoTeste, True), (ServicoSigilosoTeste, False)],
+    ids=["padrao", "sigiloso"],
+)
+@patch(PATCH_GET)
+def test_log_de_sucesso_so_traz_dados_quando_permitido(
+    mock_get, servico, registra, log_alvo
+):
+    _mock_resp(mock_get, corpo={"nome": "Maria da Silva"})
+
+    servico().buscar({"cpf": "12345678900"})
+
+    assert ("12345678900" in log_alvo.text) is registra
+    assert ("Maria da Silva" in log_alvo.text) is registra
+    assert URL_RECURSO in log_alvo.text
+    assert "status_code=200" in log_alvo.text
+
+
+@COM_MS
+@patch(PATCH_GET)
+def test_servico_sigiloso_registra_corpo_de_erro(mock_get, log_alvo):
+    _mock_resp(
+        mock_get, status_code=400, corpo={"detail": "cargo obrigatório"}
+    )
+
+    ServicoSigilosoTeste().buscar({"cpf": "12345678900"})
+
+    assert "cargo obrigatório" in log_alvo.text
+    assert "12345678900" not in log_alvo.text
+
+
+@COM_MS
+@pytest.mark.parametrize(
+    "excecao",
+    [
+        requests.ConnectionError("url: /recurso/?cpf=12345678900"),
+        RuntimeError("cpf=12345678900"),
+    ],
+    ids=["conexao", "inesperado"],
+)
+@patch(PATCH_GET)
+def test_falha_no_servico_sigiloso_nao_expoe_params(
+    mock_get, excecao, log_alvo
+):
+    mock_get.side_effect = excecao
+    params = {"cpf": "12345678900"}
+
+    with pytest.raises(ServicoTesteError) as erro:
+        ServicoSigilosoTeste().buscar(params)
+    logging.getLogger("alvo.views").error("falha", exc_info=erro.value)
+
+    assert "12345678900" not in str(erro.value)
+    assert type(excecao).__name__ in str(erro.value)
+    assert "12345678900" not in log_alvo.text

@@ -25,7 +25,8 @@ def responder_do_ms(
         detalhe_inesperado: ``detail`` para qualquer outro erro.
 
     Returns:
-        Resposta com o status e o corpo do microsserviço, ou ``400``.
+        Resposta com o status e o corpo do microsserviço (``204`` sai sem
+        corpo), ou ``400``.
     """
     try:
         status_code, dados = chamada()
@@ -40,4 +41,6 @@ def responder_do_ms(
             {"detail": detalhe_inesperado},
             status=status.HTTP_400_BAD_REQUEST,
         )
+    if status_code == status.HTTP_204_NO_CONTENT:
+        return Response(status=status_code)
     return Response(dados, status=status_code)
