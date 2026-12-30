@@ -68,6 +68,8 @@ Endpoints e caminhos upstream
      - Caminho no LOCUS
    * - ``GET /api/v1/locus/servidores/?status=ATIVO|VACANCIADO``
      - ``GET /api/v1/servidores/?status=ATIVO|VACANCIADO``
+   * - ``GET /api/v1/locus/servidores/opcoes/``
+     - ``GET /api/v1/servidores/opcoes/``
    * - ``GET /api/v1/locus/servidores/{rf}/``
      - ``GET /api/v1/servidores/{rf}/``
    * - ``PATCH /api/v1/locus/servidores/{rf}/``
@@ -132,7 +134,7 @@ Resposta ao cliente
 - Em sucesso no POST de histórico, devolve o objeto criado com ``201``
   (corpo vazio ou não-dict vira ``{}``).
 - Em erro de conexão ou URL não configurada → ``400`` com ``LocusServiceError``.
-- Na listagem e no histórico, HTTP ≥ 400 do LOCUS também vira ``400``.
+- Na listagem, nas opções e no histórico, HTTP ≥ 400 do LOCUS também vira ``400``.
 - Timeout padrão da chamada HTTP ao LOCUS: **30 segundos**.
 
 Proxy ALVO (microsserviços)

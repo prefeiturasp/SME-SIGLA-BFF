@@ -118,6 +118,18 @@ class ServidoresViewSet(viewsets.ViewSet):
             )
         return Response(dados, status=status_code)
 
+    @action(detail=False, methods=["get"])
+    def opcoes(self, request: Request) -> Response:
+        """Repassa ao LOCUS a consulta das opções dos campos de servidor."""
+        try:
+            return Response(ServidoresService().listar_opcoes())
+        except LocusServiceError as exc:
+            logger.exception("Erro ao listar opções no LOCUS: %s", exc)
+            return Response(
+                {"detail": "Erro ao listar opções no LOCUS"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
     @action(detail=True, methods=["post"], url_path="reativar")
     def reativar(
         self, request: Request, registro_funcional: str | None = None

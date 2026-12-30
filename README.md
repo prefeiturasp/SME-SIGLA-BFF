@@ -10,10 +10,11 @@ Backend for Frontend (BFF) Django da SIGLA. Expõe endpoints consumidos pelos fr
 ### Proxy LOCUS (servidores)
 - `GET /api/v1/locus/servidores/?status=ATIVO` — lista servidores ativos no LOCUS
 - `GET /api/v1/locus/servidores/?status=VACANCIADO` — lista servidores vacanciados no LOCUS
+- `GET /api/v1/locus/servidores/opcoes/` — opções dos campos de seleção do servidor
 - `GET /api/v1/locus/servidores/{rf}/` — detalhe do servidor no LOCUS
 - `PATCH /api/v1/locus/servidores/{rf}/` — atualização parcial do servidor no LOCUS
 - `POST /api/v1/locus/servidores/{rf}/reativar/` — reativa o servidor no LOCUS (sem payload)
-- `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e é repassado ao LOCUS
+- Na listagem, `status` é obrigatório (`ATIVO` ou `VACANCIADO`) e é repassado ao LOCUS
 - Demais **query params** (`search`, `page`, etc.) também são encaminhados
 
 ### Proxy LOCUS (histórico de atualizações)
@@ -70,6 +71,7 @@ Frontend SIGLA
       |                                              /api/v1/...
       +-- /health
       +-- /api/v1/locus/servidores/?status=ATIVO|VACANCIADO
+      +-- /api/v1/locus/servidores/opcoes/
       +-- /api/v1/locus/servidores/{rf}/
       +-- /api/v1/locus/servidores/{rf}/reativar/
       +-- /api/v1/locus/servidores/{rf}/historico-atualizacoes/
@@ -163,6 +165,7 @@ A API fica em `http://localhost:8001`.
 | `GET` | `/health` | — |
 | `GET` | `/api/v1/locus/servidores/?status=ATIVO` | `/api/v1/servidores/?status=ATIVO` |
 | `GET` | `/api/v1/locus/servidores/?status=VACANCIADO` | `/api/v1/servidores/?status=VACANCIADO` |
+| `GET` | `/api/v1/locus/servidores/opcoes/` | `/api/v1/servidores/opcoes/` |
 | `GET` | `/api/v1/locus/servidores/{rf}/` | `/api/v1/servidores/{rf}/` |
 | `PATCH` | `/api/v1/locus/servidores/{rf}/` | `/api/v1/servidores/{rf}/` |
 | `POST` | `/api/v1/locus/servidores/{rf}/reativar/` | `/api/v1/servidores/{rf}/reativar/` |
@@ -189,7 +192,7 @@ A API fica em `http://localhost:8001`.
 | `GET` | `/api/schema/` | — |
 | `GET` | `/api/docs/` | — |
 
-Na listagem, se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP ≥ 400), o BFF responde `400`. No detalhe, no PATCH e na reativação, falha de conexão ou URL ausente também responde `400`; status HTTP do LOCUS (incluindo `404`, `400` de validação e `409`) é repassado com o corpo original. Nas rotas do ALVO, o status e o corpo do microsserviço são sempre repassados; só falha de conexão, erro inesperado ou URL ausente respondem `400`.
+Na listagem e nas opções, se a chamada ao LOCUS falhar (URL ausente, conexão ou HTTP ≥ 400), o BFF responde `400`. No detalhe, no PATCH e na reativação, falha de conexão ou URL ausente também responde `400`; status HTTP do LOCUS (incluindo `404`, `400` de validação e `409`) é repassado com o corpo original. Nas rotas do ALVO, o status e o corpo do microsserviço são sempre repassados; só falha de conexão, erro inesperado ou URL ausente respondem `400`.
 
 ## Testes, lint e documentação
 

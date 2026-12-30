@@ -59,6 +59,15 @@ class ServidoresService:
         )
         return dados
 
+    def listar_opcoes(self) -> dict[str, Any]:
+        """GET em /api/v1/servidores/opcoes/ no LOCUS."""
+        return self._request(
+            "get",
+            f"{self.base_url}{self.PATH_SERVIDORES}opcoes/",
+            exigir_dict=True,
+            contexto="Listando opções dos campos de servidores",
+        )
+
     def listar_historico_atualizacoes(
         self, registro_funcional: str
     ) -> list[Any] | dict[str, Any]:

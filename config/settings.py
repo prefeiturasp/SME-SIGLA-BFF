@@ -212,6 +212,8 @@ microsserviços do ALVO, junto com a `X-API-Key` de serviço de cada um.
 - `GET /api/v1/locus/servidores/?status=VACANCIADO`: lista
   servidores vacanciados (proxy para
   `/api/v1/servidores/?status=VACANCIADO` no LOCUS).
+- `GET /api/v1/locus/servidores/opcoes/`: opções dos campos de
+  seleção (proxy para `/api/v1/servidores/opcoes/` no LOCUS).
 - `GET /api/v1/locus/servidores/{rf}/`: detalhe do servidor
   (proxy para `/api/v1/servidores/{rf}/` no LOCUS).
 - `PATCH /api/v1/locus/servidores/{rf}/`: atualização parcial
@@ -263,7 +265,7 @@ repassado ao LOCUS junto com os demais query params.
 ## Erros
 
 - **400** com detalhe sobre `status` ausente ou inválido.
-- **400** quando a listagem ou o histórico falham no LOCUS
+- **400** quando a listagem, as opções ou o histórico falham no LOCUS
   (conexão ou HTTP de erro).
 - No detalhe, no PATCH e na reativação, falha de conexão responde
   **400**; o status HTTP do LOCUS é repassado com o corpo original.
